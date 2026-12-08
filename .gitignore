@@ -1,3 +1,4 @@
 node_modules/
 preview/
 collector/fixtures/
+.work/
