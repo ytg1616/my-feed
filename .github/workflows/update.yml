@@ -1,0 +1,45 @@
+name: 피드 업데이트
+
+on:
+  schedule:
+    - cron: '17 */6 * * *'   # 6시간마다 (UTC 기준 17분). 주기를 바꾸려면 여기와 config/sources.json의 updateEveryHours를 같이 바꿔
+  workflow_dispatch:          # Actions 탭에서 손으로 바로 돌리기
+  push:
+    branches: [main]
+    paths: ['site/**', 'config/**', 'collector/**']
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: feed
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: npm ci
+      - name: 수집
+        if: github.event_name != 'push'
+        run: node collector/collect.mjs
+      - name: 결과 저장
+        if: github.event_name != 'push'
+        run: |
+          git config user.name "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add site/data data
+          git diff --cached --quiet || git commit -m "피드 업데이트 $(date -u +%Y-%m-%dT%H:%MZ)"
+          git push
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

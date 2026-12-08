@@ -1,0 +1,15 @@
+{
+  "name": "my-feed",
+  "version": "0.1.0",
+  "description": "나만 보는 피드",
+  "scripts": {
+    "collect": "node collector/collect.mjs",
+    "test": "node collector/test.mjs",
+    "demo": "node collector/make-demo.mjs site/data"
+  },
+  "dependencies": {
+    "fast-xml-parser": "^5.12.1"
+  },
+  "private": true,
+  "type": "module"
+}

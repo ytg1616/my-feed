@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>my feed</title>
+<meta name="claude:search" content="A personal Instagram-style feed app for iPhone that mixes news headlines, science YouTube videos and flip-able study flashcards in one dark green and charcoal stream. It shows at most 30 cards per batch and ends with a calm night-sky screen, with tabs for past feeds and saved cards. Flat, rounded space illustrations decorate each card.">
+<meta name="theme-color" content="#0e0f0f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="my feed">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+:root{
+  --bg:#0e0f0f; --s1:#171918; --s2:#202322; --line:#2a2d2c;
+  --text:#eceeed; --muted:#8c9290; --dim:#5d6361;
+  --green:#00704a; --bright:#00a862; --house:#1e3932; --mint:#d4e9e2; --gold:#cba258;
+  --r:18px; --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{font-family:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+.app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(76px + var(--bot))}
+
+/* 상단 */
+.top{position:sticky;top:0;z-index:20;background:rgba(14,15,15,.92);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);padding:calc(10px + var(--top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.logo{width:30px;height:30px;flex:none}
+.word{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--mint)}
+.word b{color:var(--bright);font-weight:700}
+.sp{flex:1}
+.pill{font-size:13px;font-weight:600;background:var(--house);color:var(--mint);padding:5px 12px;border-radius:99px;font-variant-numeric:tabular-nums;transition:background .3s}
+.pill.done{background:var(--green);color:#fff}
+.back{display:none;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;margin-left:-6px}
+.back.on{display:flex}
+
+.sub{padding:14px 18px 4px;display:flex;align-items:baseline;gap:8px}
+.sub h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
+.sub span{color:var(--muted);font-size:13px}
+.demo{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--s1);border:1px dashed #3a3f3d;color:var(--muted);font-size:13px}
+
+/* 카드 공통 */
+.feed{padding:8px 12px 20px;display:flex;flex-direction:column;gap:14px}
+.card{background:var(--s1);border-radius:var(--r);overflow:hidden;border:1px solid var(--line);opacity:0;transform:translateY(10px);animation:in .45s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes in{to{opacity:1;transform:none}}
+.head{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.av svg{width:18px;height:18px}
+.who{min-width:0;flex:1}
+.who b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.who i{font-style:normal;font-size:12px;color:var(--muted)}
+.chip{font-size:11px;font-weight:600;padding:3px 9px;border-radius:99px;background:var(--s2);color:var(--muted);white-space:nowrap}
+.media{position:relative;display:block;width:100%;background:var(--s2);overflow:hidden}
+.media svg.art{display:block;width:100%;height:100%}
+.media img{display:block;width:100%;height:100%;object-fit:cover}
+.r43{aspect-ratio:4/3}.r169{aspect-ratio:16/9}.r916{aspect-ratio:9/16;max-height:72vh;margin:0 auto}
+.media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.play span{width:62px;height:62px;border-radius:50%;background:rgba(14,15,15,.72);display:flex;align-items:center;justify-content:center;border:2px solid rgba(212,233,226,.5)}
+.badge{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(14,15,15,.75);color:var(--mint)}
+.body{padding:12px 16px 4px}
+.title{font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.01em;margin:0}
+.acts{display:flex;align-items:center;gap:4px;padding:6px 8px 8px}
+.act{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.act:active{background:var(--s2)}
+.act.on{color:var(--bright)}
+.act svg{width:22px;height:22px}
+.open{margin-left:auto;font-size:13px;font-weight:600;color:var(--bright);padding:8px 10px}
+
+/* 공부 카드 */
+.study{background:var(--house);border-color:#2b5446;cursor:pointer;perspective:900px}
+.flip{display:grid;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
+.study.flipped .flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;position:relative;overflow:hidden;padding:18px 20px 18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.face.backside{transform:rotateY(180deg)}
+.deck{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#9fd8c0}
+.term{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:14px 0 2px;color:#fff}
+.latin{font-size:15px;color:var(--mint);font-style:italic;opacity:.9}
+.hint{margin-top:16px;font-size:14px;color:#b9dccd}
+.tap{margin-top:14px;font-size:12px;color:#7fbfa5}
+.study ul{margin:10px 0 0;padding:0;list-style:none}
+.study li{padding:8px 0;border-top:1px solid #2b5446;font-size:14px;color:#e6f2ed}
+.study li:first-child{border-top:0}
+.blob{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#24463b;pointer-events:none}
+.blob2{position:absolute;right:46px;top:58px;width:16px;height:16px;border-radius:50%;background:var(--gold);opacity:.85;pointer-events:none}
+
+/* 끝 화면 */
+.end{background:var(--s1);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;text-align:center}
+.end svg{display:block;width:100%;height:auto}
+.end h3{margin:18px 0 4px;font-size:22px;font-weight:800;letter-spacing:-.02em}
+.end p{margin:0 20px;color:var(--muted);font-size:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:44px;padding:0 20px;border-radius:99px;font-weight:600;font-size:14px;background:var(--green);color:#fff;margin:18px 6px 22px}
+.btn.ghost{background:var(--s2);color:var(--text)}
+
+/* 지난 피드, 저장 */
+.list{padding:8px 12px 20px;display:flex;flex-direction:column;gap:10px}
+.row{display:flex;gap:14px;align-items:center;padding:14px;background:var(--s1);border:1px solid var(--line);border-radius:16px;text-align:left;width:100%}
+.row .dot{width:9px;height:9px;border-radius:50%;background:var(--bright);flex:none}
+.row .dot.read{background:transparent;border:1.5px solid var(--dim)}
+.row b{display:block;font-size:15px;font-weight:600}
+.row i{font-style:normal;font-size:12px;color:var(--muted)}
+.bar{height:4px;border-radius:4px;background:var(--s2);margin-top:8px;overflow:hidden}
+.bar div{height:100%;background:var(--bright);border-radius:4px}
+.empty{padding:70px 30px;text-align:center;color:var(--muted)}
+.empty svg{width:150px;height:auto;margin-bottom:12px}
+.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
+
+/* 하단 탭 */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,15,15,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--bot))}
+.tabs div{max-width:520px;margin:0 auto;display:flex}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--dim);font-size:11px;font-weight:600;position:relative}
+.tab svg{width:24px;height:24px}
+.tab.on{color:var(--bright)}
+.tab .n{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bright);color:#062;font-size:10px;line-height:16px;padding:0 4px;color:#03261a}
+.toast{position:fixed;left:50%;top:calc(64px + var(--top));transform:translate(-50%,-20px);opacity:0;transition:.35s;z-index:30;background:var(--green);color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:99px;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <button class="back" id="back" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#00704a"/><circle cx="12.5" cy="13" r="6.5" fill="#d4e9e2"/><circle cx="14.8" cy="11.2" r="5.2" fill="#00704a"/><circle cx="22" cy="21" r="2.2" fill="#cba258"/></svg>
+    <div class="word">my<b>.</b>feed</div>
+    <div class="sp"></div>
+    <div class="pill" id="pill" hidden>0 / 30</div>
+  </header>
+  <main id="main"></main>
+</div>
+<nav class="tabs"><div>
+  <button class="tab on" data-tab="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>피드</button>
+  <button class="tab" data-tab="past"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg>지난 피드<span class="n" id="unread" hidden></span></button>
+  <button class="tab" data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>저장</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+// ---------- 저장소 (기기 안에만 저장) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('mf.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem('mf.' + k, JSON.stringify(v)); } catch {} },
+};
+const state = { index: null, batch: null, tab: 'feed', viewing: null, demo: false };
+const progress = store.get('progress', {});   // 배치id → 본 개수
+let saved = store.get('saved', []);           // 저장한 카드
+
+const $ = (s, el = document) => el.querySelector(s);
+const main = $('#main'), pill = $('#pill');
+function h(tag, attrs = {}, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'html') el.innerHTML = v;          // 우리가 만든 SVG에만 사용
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v);
+  }
+  for (const c of kids.flat()) if (c != null && c !== false) el.append(c.nodeType ? c : document.createTextNode(String(c)));
+  return el;
+}
+
+// ---------- 시간 표시 ----------
+function ago(iso) {
+  const m = Math.max(0, (Date.now() - new Date(iso)) / 60000);
+  if (m < 1) return '방금';
+  if (m < 60) return Math.floor(m) + '분 전';
+  if (m < 1440) return Math.floor(m / 60) + '시간 전';
+  if (m < 1440 * 7) return Math.floor(m / 1440) + '일 전';
+  const d = new Date(iso); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+}
+function batchName(iso) {
+  const d = new Date(iso), hr = d.getHours();
+  const part = hr < 6 ? '새벽' : hr < 12 ? '오전' : hr < 18 ? '오후' : '저녁';
+  const h12 = hr % 12 === 0 ? 12 : hr % 12;
+  const today = new Date(); const same = d.toDateString() === today.toDateString();
+  const y = new Date(Date.now() - 864e5).toDateString() === d.toDateString();
+  return (same ? '오늘 ' : y ? '어제 ' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ') + part + ' ' + h12 + '시';
+}
+
+// ---------- 일러스트 (평평한 도형, 쿠르츠게작트 느낌) ----------
+function rng(seed) { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) | 0; return () => ((x = (x * 1103515245 + 12345) | 0) >>> 0) / 4294967296; }
+let clipN = 0;
+function stars(r, n, w, h, cols) {
+  let s = '';
+  for (let i = 0; i < n; i++) {
+    const x = r() * w, y = r() * h, rad = r() < .15 ? 2.6 : 1 + r() * 1.2;
+    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${cols[i % cols.length]}" opacity="${(.45 + r() * .55).toFixed(2)}"/>`;
+  }
+  return s;
+}
+function planet(cx, cy, R, base, shade, r) {
+  const id = 'c' + (++clipN);
+  const dx = R * (.35 + r() * .25), dy = -R * (.25 + r() * .2);
+  let spots = '';
+  for (let i = 0; i < 3; i++) spots += `<circle cx="${(cx - R * .5 + r() * R).toFixed(1)}" cy="${(cy - R * .5 + r() * R).toFixed(1)}" r="${(R * (.08 + r() * .12)).toFixed(1)}" fill="${shade}" opacity=".55"/>`;
+  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>
+  <g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${base}"/>${spots}<circle cx="${cx + dx}" cy="${cy - dy}" r="${R}" fill="${shade}" opacity=".55" transform="translate(${R * .55} ${R * .25})"/></g>`;
+}
+function art(item) {
+  const r = rng(item.id), W = 400, H = 300;
+  const t = item.topic || 'science';
+  let bg = '#1e3932', body = '';
+  if (t === 'science') {
+    bg = r() < .5 ? '#1e3932' : '#16231f';
+    body = stars(r, 26, W, H, ['#d4e9e2', '#cba258', '#9fd8c0'])
+      + `<ellipse cx="225" cy="160" rx="128" ry="26" fill="none" stroke="#cba258" stroke-width="7" opacity=".85" transform="rotate(-14 225 160)"/>`
+      + planet(225, 160, 74, '#00a862', '#00704a', r)
+      + `<path d="M 97 160 A 128 26 0 0 0 353 160" fill="none" stroke="#cba258" stroke-width="7" stroke-linecap="round" transform="rotate(-14 225 160)"/>`
+      + planet(70 + r() * 30, 70 + r() * 30, 18, '#d4e9e2', '#9fd8c0', r);
+  } else if (t === 'current') {
+    bg = '#1b1e1d';
+    const gid = 'c' + (++clipN);
+    let land = '';
+    for (let i = 0; i < 5; i++) land += `<ellipse cx="${(150 + r() * 120).toFixed(0)}" cy="${(90 + r() * 120).toFixed(0)}" rx="${(18 + r() * 34).toFixed(0)}" ry="${(12 + r() * 22).toFixed(0)}" fill="#00a862"/>`;
+    body = stars(r, 18, W, H, ['#d4e9e2', '#5d6361'])
+      + `<ellipse cx="210" cy="152" rx="150" ry="44" fill="none" stroke="#5d6361" stroke-width="2" stroke-dasharray="6 9" transform="rotate(-8 210 152)"/>`
+      + `<clipPath id="${gid}"><circle cx="210" cy="152" r="86"/></clipPath><g clip-path="url(#${gid})"><circle cx="210" cy="152" r="86" fill="#00704a"/>${land}<circle cx="268" cy="182" r="86" fill="#0e2a20" opacity=".45"/></g>`
+      + `<circle cx="352" cy="118" r="13" fill="#d4e9e2"/><circle cx="357" cy="114" r="13" fill="#9fd8c0" opacity=".5"/>`
+      + `<rect x="74" y="178" width="22" height="12" rx="3" fill="#cba258"/><rect x="58" y="181" width="12" height="6" rx="2" fill="#d4e9e2"/><rect x="100" y="181" width="12" height="6" rx="2" fill="#d4e9e2"/>`;
+  } else if (t === 'culture') {
+    bg = '#1e3932';
+    let grooves = '';
+    for (let k = 0; k < 6; k++) grooves += `<circle cx="200" cy="155" r="${92 - k * 11}" fill="none" stroke="#2c302f" stroke-width="2"/>`;
+    let bars = '';
+    for (let k = 0; k < 9; k++) { const hh = 14 + r() * 56; bars += `<rect x="${30 + k * 13}" y="${262 - hh}" width="8" height="${hh.toFixed(0)}" rx="4" fill="${k % 3 ? '#00a862' : '#cba258'}"/>`; }
+    body = `<circle cx="200" cy="155" r="104" fill="#111312"/>${grooves}<circle cx="200" cy="155" r="30" fill="#cba258"/><circle cx="200" cy="155" r="5" fill="#111312"/>`
+      + `<path d="M 152 74 A 104 104 0 0 1 252 66" fill="none" stroke="#d4e9e2" stroke-width="3" opacity=".25" stroke-linecap="round"/>`
+      + bars + `<circle cx="338" cy="68" r="10" fill="#d4e9e2"/><rect x="345" y="26" width="4" height="44" rx="2" fill="#d4e9e2"/><path d="M349 26 q18 6 14 22" fill="none" stroke="#d4e9e2" stroke-width="4" stroke-linecap="round"/>`;
+  } else if (t === 'game') {
+    bg = '#1b1e1d';
+    let px = '';
+    for (let k = 0; k < 14; k++) px += `<rect x="${(r() * W).toFixed(0)}" y="${(r() * H).toFixed(0)}" width="6" height="6" rx="1.5" fill="${k % 2 ? '#00a862' : '#cba258'}" opacity=".7"/>`;
+    body = px + `<rect x="100" y="104" width="200" height="104" rx="52" fill="#d4e9e2"/><rect x="100" y="150" width="200" height="58" rx="29" fill="#9fd8c0" opacity=".55"/>`
+      + `<rect x="140" y="146" width="40" height="13" rx="4" fill="#1e3932"/><rect x="153" y="133" width="13" height="40" rx="4" fill="#1e3932"/>`
+      + `<circle cx="244" cy="141" r="9" fill="#00a862"/><circle cx="264" cy="160" r="9" fill="#cba258"/><circle cx="225" cy="160" r="9" fill="#00704a"/><circle cx="244" cy="179" r="9" fill="#1e3932"/>`;
+  } else if (t === 'video') {
+    bg = '#16231f';
+    body = stars(r, 30, W, H, ['#d4e9e2', '#cba258', '#9fd8c0'])
+      + `<ellipse cx="200" cy="150" rx="150" ry="150" fill="none" stroke="#1e3932" stroke-width="40"/>`
+      + planet(200, 150, 70, '#d4e9e2', '#9fd8c0', r)
+      + planet(330, 70, 16, '#cba258', '#8a6d33', r) + planet(80, 230, 22, '#00a862', '#00704a', r);
+  } else {
+    body = stars(r, 22, W, H, ['#d4e9e2', '#cba258']) + planet(200, 150, 80, '#00a862', '#00704a', r);
+  }
+  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/>${body}</svg>`;
+}
+
+// ---------- 아이콘 ----------
+const I = {
+  save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
+  saved: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
+  share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/></svg>',
+  play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="#d4e9e2"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  news: '<svg viewBox="0 0 24 24" fill="none" stroke="#d4e9e2" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="#d4e9e2"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>',
+};
+const topicColor = { science: '#00704a', current: '#3a403e', culture: '#8a6d33', game: '#1e3932' };
+
+// ---------- 저장 ----------
+const isSaved = (id) => saved.some((s) => s.id === id);
+function toggleSave(item, btn) {
+  if (isSaved(item.id)) saved = saved.filter((s) => s.id !== item.id);
+  else saved = [{ ...item, savedAt: new Date().toISOString() }, ...saved];
+  store.set('saved', saved);
+  if (btn) { const on = isSaved(item.id); btn.classList.toggle('on', on); btn.innerHTML = on ? I.saved : I.save; }
+  toast(isSaved(item.id) ? '저장했어' : '저장을 뺐어');
+}
+function saveBtn(item) {
+  const on = isSaved(item.id);
+  const b = h('button', { class: 'act' + (on ? ' on' : ''), 'aria-label': '저장', html: on ? I.saved : I.save });
+  b.addEventListener('click', (e) => { e.stopPropagation(); toggleSave(item, b); });
+  return b;
+}
+function shareBtn(item) {
+  if (!navigator.share || !item.url || item.url === '#') return null;
+  return h('button', { class: 'act', 'aria-label': '공유', html: I.share, onclick: (e) => { e.stopPropagation(); navigator.share({ title: item.title, url: item.url }).catch(() => {}); } });
+}
+
+// ---------- 카드 ----------
+function newsCard(item) {
+  const link = item.url && item.url !== '#';
+  const media = h(link ? 'a' : 'div', { class: 'media r43', href: link ? item.url : null, target: '_blank', rel: 'noopener', html: art(item) });
+  media.append(h('span', { class: 'badge' }, item.topicLabel || '뉴스'));
+  return h('article', { class: 'card' },
+    h('div', { class: 'head' },
+      h('div', { class: 'av', style: `background:${topicColor[item.topic] || '#2a2d2c'}`, html: I.news }),
+      h('div', { class: 'who' }, h('b', {}, item.source), h('i', {}, ago(item.publishedAt)))),
+    media,
+    h('div', { class: 'body' }, h(link ? 'a' : 'p', { class: 'title', href: link ? item.url : null, target: '_blank', rel: 'noopener' }, item.title)),
+    h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), link ? h('a', { class: 'open', href: item.url, target: '_blank', rel: 'noopener' }, '기사 보기') : null));
+}
+
+let playing = null;
+function stopPlaying() {
+  if (!playing) return;
+  const { media, restore } = playing; playing = null; media.replaceChildren(...restore);
+}
+function videoCard(item) {
+  const ratio = item.isShort ? 'r916' : 'r169';
+  const media = h('div', { class: 'media ' + ratio });
+  if (item.videoId) {
+    const img = h('img', { src: item.isShort ? `https://i.ytimg.com/vi/${item.videoId}/oar2.jpg` : item.thumb, alt: '', loading: 'lazy' });
+    img.addEventListener('error', () => {
+      if (item.isShort && !img.dataset.fb) { img.dataset.fb = 1; img.src = item.thumb; return; }
+      img.replaceWith(h('div', { style: 'position:absolute;inset:0', html: art({ ...item, topic: 'video' }) }));
+    });
+    media.append(img);
+  } else media.append(h('div', { style: 'position:absolute;inset:0', html: art({ ...item, topic: 'video' }) }));
+  media.append(h('div', { class: 'play', html: '<span>' + I.play + '</span>' }));
+  if (item.isShort) media.append(h('span', { class: 'badge' }, 'Shorts'));
+  media.addEventListener('click', () => {
+    if (!item.videoId) { toast('예시 영상이라 재생은 안 돼'); return; }
+    if (state.demo) { toast('미리보기에선 재생이 막혀 있어. 실제 배포판에선 여기서 바로 재생돼'); return; }
+    if (playing && playing.media === media) return;
+    stopPlaying();
+    const restore = [...media.childNodes];
+    const src = `https://www.youtube-nocookie.com/embed/${item.videoId}?autoplay=1&playsinline=1&rel=0&modestbranding=1`;
+    media.replaceChildren(h('iframe', { src, allow: 'autoplay; encrypted-media; picture-in-picture; fullscreen', allowfullscreen: '', title: item.title }));
+    playing = { media, restore };
+  });
+  media.dataset.video = '1';
+  return h('article', { class: 'card' },
+    h('div', { class: 'head' },
+      h('div', { class: 'av', style: 'background:#00704a', html: I.video }),
+      h('div', { class: 'who' }, h('b', {}, item.channel), h('i', {}, ago(item.publishedAt))),
+      item.channelLang === 'en' ? h('span', { class: 'chip' }, 'EN') : null),
+    media,
+    h('div', { class: 'body' }, h('p', { class: 'title' }, item.title)),
+    h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), item.videoId ? h('a', { class: 'open', href: item.url, target: '_blank', rel: 'noopener' }, '유튜브에서 보기') : null));
+}
+
+function studyCard(item) {
+  const back = h('div', { class: 'face backside' },
+    h('div', { class: 'deck', html: I.book + '<span></span>' }),
+    h('div', { class: 'term', style: 'font-size:22px;margin-top:10px' }, item.term),
+    h('ul', {}, (item.back || []).map((t) => h('li', {}, t))));
+  $('span', back.firstChild).textContent = (item.deck || '공부') + ' · 뒷면';
+  const front = h('div', { class: 'face' },
+    h('div', { class: 'blob' }), h('div', { class: 'blob2' }),
+    h('div', { class: 'deck', html: I.book + '<span></span>' }),
+    h('div', { class: 'term' }, item.term),
+    item.sub ? h('div', { class: 'latin' }, item.sub) : null,
+    item.hint ? h('div', { class: 'hint' }, item.hint) : null,
+    h('div', { class: 'tap' }, '눌러서 뒤집기'));
+  $('span', front.children[2]).textContent = (item.deck || '공부') + ' · 잠깐 한 장';
+  const card = h('article', { class: 'card study' }, h('div', { class: 'flip' }, front, back));
+  card.addEventListener('click', () => card.classList.toggle('flipped'));
+  return card;
+}
+const render = (item) => item.type === 'video' ? videoCard(item) : item.type === 'study' ? studyCard(item) : newsCard(item);
+
+// ---------- 끝 화면 일러스트 ----------
+function nightArt() {
+  const r = rng('end');
+  return `<svg viewBox="0 0 400 200" aria-hidden="true"><rect width="400" height="200" fill="#16231f"/>${stars(r, 40, 400, 140, ['#d4e9e2', '#cba258', '#9fd8c0'])}
+  <circle cx="300" cy="64" r="30" fill="#d4e9e2"/><circle cx="316" cy="54" r="28" fill="#16231f"/>
+  <ellipse cx="200" cy="236" rx="290" ry="80" fill="#1e3932"/><ellipse cx="80" cy="226" rx="160" ry="56" fill="#00704a"/>
+  <rect x="236" y="150" width="34" height="30" rx="8" fill="#d4e9e2"/><path d="M270 158 q14 2 10 14 q-3 6 -10 4" fill="none" stroke="#d4e9e2" stroke-width="5"/>
+  <path d="M246 138 q-6 -8 0 -16 M258 138 q-6 -8 0 -16" fill="none" stroke="#9fd8c0" stroke-width="3" stroke-linecap="round" opacity=".8"/>
+  <circle cx="120" cy="150" r="4" fill="#cba258"/><circle cx="160" cy="160" r="3" fill="#cba258"/></svg>`;
+}
+function emptyArt() {
+  return `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="64" r="40" fill="#1e3932"/><circle cx="80" cy="64" r="40" fill="none" stroke="#00704a" stroke-width="3" stroke-dasharray="4 7"/><circle cx="68" cy="56" r="14" fill="#00a862"/><circle cx="74" cy="50" r="14" fill="#1e3932" opacity=".5"/><circle cx="122" cy="26" r="5" fill="#cba258"/><circle cx="30" cy="96" r="3" fill="#d4e9e2"/></svg>`;
+}
+
+// ---------- 화면 ----------
+function nextUpdateText() {
+  const ix = state.index; if (!ix?.updatedAt) return '';
+  const left = new Date(ix.updatedAt).getTime() + (ix.updateEveryHours || 6) * 3600e3 - Date.now();
+  if (left <= 0) return '곧 새 피드가 와';
+  const hrs = Math.ceil(left / 3600e3);
+  return `다음 피드는 약 ${hrs}시간 뒤에 와`;
+}
+function setPill(batch) {
+  if (!batch) { pill.hidden = true; return; }
+  const n = Math.min(progress[batch.id] || 0, batch.items.length);
+  pill.hidden = false; pill.textContent = `${n} / ${batch.items.length}`;
+  pill.classList.toggle('done', n >= batch.items.length);
+}
+
+let seenObs, videoObs;
+function showFeed(batch, { past = false } = {}) {
+  state.batch = batch; window.scrollTo(0, 0); stopPlaying();
+  $('#back').classList.toggle('on', past);
+  main.replaceChildren();
+  if (!batch) {
+    main.append(h('div', { class: 'empty', html: emptyArt() }));
+    main.firstChild.append(h('b', {}, '첫 피드를 기다리는 중'), '수집기가 처음 돌면 여기에 30개가 채워져.');
+    setPill(null); return;
+  }
+  main.append(h('div', { class: 'sub' }, h('h2', {}, batchName(batch.createdAt) + ' 피드'), h('span', {}, batch.items.length + '개')));
+  if (state.demo) main.append(h('div', { class: 'demo' }, '미리보기용 예시 데이터야. 실제 피드는 자동 수집이 시작되면 진짜 뉴스와 영상으로 채워져.'));
+  const feed = h('div', { class: 'feed' });
+  batch.items.forEach((item, i) => { const c = render(item); c.dataset.i = i + 1; c.style.animationDelay = Math.min(i, 4) * 60 + 'ms'; feed.append(c); });
+  const isLatest = state.index?.batches?.[0]?.id === batch.id;
+  const end = h('section', { class: 'end', html: nightArt() },
+    h('h3', {}, '오늘은 여기까지'),
+    h('p', {}, isLatest ? nextUpdateText() : '이 피드를 다 봤어'),
+    h('div', {},
+      h('button', { class: 'btn ghost', onclick: () => go('past') }, '지난 피드'),
+      h('button', { class: 'btn', onclick: () => { window.scrollTo({ top: 0, behavior: 'smooth' }); } }, '맨 위로')));
+  feed.append(end);
+  main.append(feed);
+  setPill(batch);
+
+  seenObs?.disconnect(); videoObs?.disconnect();
+  seenObs = new IntersectionObserver((ents) => {
+    for (const e of ents) if (e.isIntersecting) {
+      const i = +e.target.dataset.i;
+      if (i > (progress[batch.id] || 0)) { progress[batch.id] = i; store.set('progress', progress); setPill(batch); updateUnread(); }
+    }
+  }, { threshold: 0.6 });
+  feed.querySelectorAll('.card').forEach((c) => seenObs.observe(c));
+  // 화면 밖으로 나간 영상은 멈춤
+  videoObs = new IntersectionObserver((ents) => { for (const e of ents) if (!e.isIntersecting && playing?.media === e.target) stopPlaying(); }, { threshold: 0 });
+  feed.querySelectorAll('[data-video]').forEach((m) => videoObs.observe(m));
+}
+
+function showPast() {
+  $('#back').classList.remove('on'); stopPlaying(); setPill(null); window.scrollTo(0, 0);
+  main.replaceChildren(h('div', { class: 'sub' }, h('h2', {}, '지난 피드'), h('span', {}, (state.index?.batches?.length || 0) + '개')));
+  const list = h('div', { class: 'list' });
+  for (const b of state.index?.batches || []) {
+    const seen = Math.min(progress[b.id] || 0, b.count), done = seen >= b.count;
+    const c = b.counts || {};
+    list.append(h('button', { class: 'row', onclick: () => openBatch(b.id) },
+      h('span', { class: 'dot' + (done ? ' read' : '') }),
+      h('div', { style: 'flex:1;min-width:0' },
+        h('b', {}, batchName(b.createdAt) + ' 피드'),
+        h('i', {}, `뉴스 ${c.news || 0} · 영상 ${c.video || 0} · 공부 ${c.study || 0}` + (done ? ' · 다 봤어' : seen ? ` · ${seen}개 봄` : '')),
+        h('div', { class: 'bar' }, h('div', { style: `width:${(seen / b.count * 100).toFixed(0)}%` })))));
+  }
+  if (!list.children.length) list.append(h('div', { class: 'empty' }, '아직 지난 피드가 없어.'));
+  main.append(list);
+}
+
+function showSaved() {
+  $('#back').classList.remove('on'); stopPlaying(); setPill(null); window.scrollTo(0, 0);
+  main.replaceChildren(h('div', { class: 'sub' }, h('h2', {}, '저장'), h('span', {}, saved.length + '개')));
+  if (!saved.length) {
+    const e = h('div', { class: 'empty', html: emptyArt() });
+    e.append(h('b', {}, '저장한 카드가 없어'), '카드 아래 책갈피를 누르면 여기 모여.');
+    main.append(e); return;
+  }
+  const feed = h('div', { class: 'feed' });
+  saved.forEach((it) => feed.append(render(it)));
+  main.append(feed);
+}
+
+async function openBatch(id) {
+  const b = await loadBatch(id);
+  state.viewing = id; state.tab = 'feed'; markTab('feed');
+  showFeed(b, { past: id !== state.index?.batches?.[0]?.id });
+}
+
+function markTab(t) { document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.tab === t)); }
+function go(t) {
+  state.tab = t; markTab(t);
+  if (t === 'feed') { state.viewing = null; showFeed(state.latest); }
+  else if (t === 'past') showPast();
+  else showSaved();
+}
+document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () => {
+  if (b.dataset.tab === 'feed' && state.tab === 'feed' && !state.viewing) { window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+  go(b.dataset.tab);
+}));
+$('#back').addEventListener('click', () => go('past'));
+
+function updateUnread() {
+  const n = (state.index?.batches || []).slice(1).filter((b) => (progress[b.id] || 0) < b.count).length;
+  const el = $('#unread'); el.hidden = !n; el.textContent = n;
+}
+let tt;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+
+// ---------- 데이터 ----------
+const cacheBust = () => '?t=' + Math.floor(Date.now() / 60000);
+async function getJson(url) { const r = await fetch(url + cacheBust(), { cache: 'no-store' }); if (!r.ok) throw new Error(r.status); return r.json(); }
+const batchCache = new Map();
+async function loadBatch(id) {
+  if (!batchCache.has(id)) batchCache.set(id, await getJson(`data/batches/${id}.json`));
+  return batchCache.get(id);
+}
+async function refresh({ quiet = false } = {}) {
+  let ix;
+  try { ix = await getJson('data/index.json'); } catch { if (!quiet) showFeed(null); return; }
+  const prevTop = state.index?.batches?.[0]?.id;
+  state.index = ix; state.demo = !!ix.demo;
+  const top = ix.batches?.[0];
+  state.latest = top ? await loadBatch(top.id) : null;
+  updateUnread();
+  if (!quiet) go(state.tab);
+  else if (top && top.id !== prevTop) { toast('새 피드가 왔어'); if (state.tab === 'feed' && !state.viewing && window.scrollY < 200) showFeed(state.latest); }
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh({ quiet: true }); });
+refresh();
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>

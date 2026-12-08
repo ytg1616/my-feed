@@ -1,0 +1,88 @@
+{
+  "batchSize": 30,
+  "studyEvery": 6,
+  "videoTarget": 10,
+  "minNewItems": 8,
+  "newsMaxAgeHours": 48,
+  "perOutletCap": 2,
+  "politicsCap": 3,
+  "updateEveryHours": 6,
+
+  "topics": [
+    {
+      "id": "science",
+      "label": "과학·기술",
+      "feeds": [
+        "gnews:search:과학 연구",
+        "gnews:search:우주 탐사",
+        "gnews:search:물리학",
+        "gnews:search:면역",
+        "gnews:topic:SCIENCE",
+        "gnews:topic:TECHNOLOGY"
+      ]
+    },
+    {
+      "id": "current",
+      "label": "국내외 시사",
+      "feeds": [
+        "gnews:top",
+        "gnews:topic:WORLD",
+        "gnews:topic:NATION"
+      ]
+    },
+    {
+      "id": "culture",
+      "label": "힙합·문화",
+      "feeds": [
+        "gnews:search:힙합",
+        "gnews:search:힙합 앨범",
+        "gnews:search:문화 전시"
+      ]
+    },
+    {
+      "id": "game",
+      "label": "게임",
+      "feeds": [
+        "gnews:search:ARC Raiders",
+        "gnews:search:게임 신작",
+        "gnews:search:게임 업데이트"
+      ]
+    }
+  ],
+
+  "channels": [
+    {
+      "name": "Kurzgesagt – In a Nutshell",
+      "channelId": "UCsXVk37bltHxD1rDPwtNM8Q",
+      "lang": "en",
+      "group": "kurzgesagt",
+      "onlyRecentDays": 30
+    },
+    {
+      "name": "한 눈에 보는 세상 – Kurzgesagt",
+      "search": "한 눈에 보는 세상 Kurzgesagt",
+      "lang": "ko",
+      "group": "kurzgesagt",
+      "preferred": true
+    },
+    {
+      "name": "취미는 과학",
+      "search": "취미는 과학",
+      "lang": "ko"
+    }
+  ],
+
+  "opinionMarkers": [
+    "[사설]", "[칼럼]", "[기고]", "[시론]", "[시평]", "[오피니언]", "[논단]", "[데스크",
+    "[기자수첩]", "[만물상]", "[여적]", "[횡설수설]", "[분수대]", "[필동정담]", "[특파원",
+    "[아침을 열며]", "[한마당]", "[삶과 문화]", "[편집국에서]", "[설왕설래]", "[오늘의시선]",
+    "사설:", "칼럼:"
+  ],
+  "opinionUrlParts": ["/opinion", "/column", "/editorial", "/sasul", "opinion."],
+
+  "politicsKeywords": [
+    "대통령", "국회", "여당", "야당", "민주당", "국민의힘", "조국혁신당", "개혁신당", "진보당",
+    "의원", "총선", "대선", "지방선거", "탄핵", "정당", "원내대표", "당대표", "비대위", "공천",
+    "대변인", "국정", "장관 후보", "청문회", "특검"
+  ]
+}
