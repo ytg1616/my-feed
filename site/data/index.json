@@ -1,6 +1,16 @@
 {
  "batches": [
   {
+   "id": "202612102251-84f267",
+   "createdAt": "2026-12-10T22:51:39.170Z",
+   "count": 30,
+   "counts": {
+    "news": 15,
+    "video": 10,
+    "study": 5
+   }
+  },
+  {
    "id": "202612100220-f2f679",
    "createdAt": "2026-12-10T02:20:31.678Z",
    "count": 30,
@@ -21,109 +31,109 @@
    }
   }
  ],
- "checkedAt": "2026-12-10T02:20:31.678Z",
+ "checkedAt": "2026-12-10T22:51:39.170Z",
  "updateEveryHours": 6,
  "health": {
   "gnews:current:gnews:topic:WORLD": {
    "ok": true,
-   "count": 34,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 32,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:current:gnews:topic:NATION": {
    "ok": true,
    "count": 70,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "gnews:science:gnews:topic:TECHNOLOGY": {
-   "ok": true,
-   "count": 53,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "gnews:science:gnews:search:물리학": {
-   "ok": true,
-   "count": 29,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:science:gnews:search:우주 탐사": {
    "ok": true,
-   "count": 23,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 20,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "gnews:science:gnews:search:물리학": {
+   "ok": true,
+   "count": 42,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:science:gnews:search:NASA": {
    "ok": true,
-   "count": 56,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 57,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:science:gnews:search:연구팀": {
    "ok": true,
-   "count": 98,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 100,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:science:gnews:topic:SCIENCE": {
    "ok": true,
-   "count": 60,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 54,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
-  "gnews:culture:gnews:search:힙합": {
+  "gnews:science:gnews:topic:TECHNOLOGY": {
    "ok": true,
-   "count": 25,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 65,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:culture:gnews:search:힙합 앨범": {
    "ok": true,
-   "count": 7,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 10,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "gnews:culture:gnews:search:힙합": {
+   "ok": true,
+   "count": 41,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "youtube:Kurzgesagt – In a Nutshell": {
    "ok": true,
-   "count": 10,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 9,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:game:gnews:search:ARC Raiders": {
    "ok": true,
-   "count": 10,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "count": 11,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "youtube:한눈에 보는 세상 – Kurzgesagt": {
    "ok": true,
    "count": 15,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "youtube:TED-Ed": {
-   "ok": true,
-   "count": 15,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "youtube:안될과학 Unrealscience": {
-   "ok": true,
-   "count": 15,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "youtube:minutephysics": {
-   "ok": true,
-   "count": 15,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "youtube:취미는 과학": {
-   "ok": true,
-   "count": 14,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "gnews:game:gnews:search:게임 업데이트": {
-   "ok": true,
-   "count": 54,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
-  },
-  "gnews:game:gnews:search:게임 신작": {
-   "ok": true,
-   "count": 72,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   },
   "gnews:culture:gnews:search:미술관 전시": {
    "ok": true,
    "count": 100,
-   "lastOkAt": "2026-12-10T02:20:31.678Z"
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "youtube:minutephysics": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "gnews:game:gnews:search:게임 신작": {
+   "ok": true,
+   "count": 75,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "youtube:TED-Ed": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "youtube:취미는 과학": {
+   "ok": true,
+   "count": 13,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "gnews:game:gnews:search:게임 업데이트": {
+   "ok": true,
+   "count": 59,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
+  },
+  "youtube:안될과학 Unrealscience": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-10T22:51:39.170Z"
   }
  },
- "updatedAt": "2026-12-10T02:20:31.678Z"
+ "updatedAt": "2026-12-10T22:51:39.170Z"
 }
