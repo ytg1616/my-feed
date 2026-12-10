@@ -1,3 +1,104 @@
 {
- "batches": []
+ "batches": [
+  {
+   "id": "202612100127-99c8e8",
+   "createdAt": "2026-12-10T01:27:35.316Z",
+   "count": 30,
+   "counts": {
+    "news": 17,
+    "video": 8,
+    "study": 5
+   }
+  }
+ ],
+ "checkedAt": "2026-12-10T01:27:35.316Z",
+ "updateEveryHours": 6,
+ "health": {
+  "gnews:current:gnews:topic:NATION": {
+   "ok": true,
+   "count": 70,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:science:gnews:search:우주 탐사": {
+   "ok": true,
+   "count": 25,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:science:gnews:search:NASA": {
+   "ok": true,
+   "count": 60,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:science:gnews:search:물리학": {
+   "ok": true,
+   "count": 24,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:science:gnews:search:연구팀": {
+   "ok": true,
+   "count": 100,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:science:gnews:topic:TECHNOLOGY": {
+   "ok": true,
+   "count": 50,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:science:gnews:topic:SCIENCE": {
+   "ok": true,
+   "count": 63,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:culture:gnews:search:힙합": {
+   "ok": true,
+   "count": 25,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:culture:gnews:search:힙합 앨범": {
+   "ok": true,
+   "count": 7,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "youtube:Kurzgesagt – In a Nutshell": {
+   "ok": true,
+   "count": 10,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:current:gnews:topic:WORLD": {
+   "ok": true,
+   "count": 35,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:game:gnews:search:ARC Raiders": {
+   "ok": true,
+   "count": 9,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:game:gnews:search:게임 업데이트": {
+   "ok": true,
+   "count": 54,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "youtube:취미는 과학": {
+   "ok": true,
+   "count": 14,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "youtube:한눈에 보는 세상 – Kurzgesagt": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:game:gnews:search:게임 신작": {
+   "ok": true,
+   "count": 72,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  },
+  "gnews:culture:gnews:search:미술관 전시": {
+   "ok": true,
+   "count": 100,
+   "lastOkAt": "2026-12-10T01:27:35.316Z"
+  }
+ },
+ "updatedAt": "2026-12-10T01:27:35.316Z"
 }
