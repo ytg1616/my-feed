@@ -65,6 +65,8 @@ a{color:inherit;text-decoration:none}
 .badge{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(14,15,15,.75);color:var(--mint)}
 .body{padding:12px 16px 4px}
 .title{font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.01em;margin:0}
+.summary{font-size:14px;line-height:1.55;color:var(--muted);margin:8px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .acts{display:flex;align-items:center;gap:4px;padding:6px 8px 8px}
 .act{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:var(--muted)}
 .act:active{background:var(--s2)}
@@ -167,6 +169,7 @@ function h(tag, attrs = {}, ...kids) {
 
 // ---------- 시간 표시 ----------
 function ago(iso) {
+  if (!iso || isNaN(new Date(iso))) return '';
   const m = Math.max(0, (Date.now() - new Date(iso)) / 60000);
   if (m < 1) return '방금';
   if (m < 60) return Math.floor(m) + '분 전';
@@ -279,13 +282,15 @@ function saveBtn(item) {
   return b;
 }
 function shareBtn(item) {
-  if (!navigator.share || !item.url || item.url === '#') return null;
+  if (!navigator.share || !safeUrl(item.url)) return null;
   return h('button', { class: 'act', 'aria-label': '공유', html: I.share, onclick: (e) => { e.stopPropagation(); navigator.share({ title: item.title, url: item.url }).catch(() => {}); } });
 }
 
 // ---------- 카드 ----------
+// 카드 계약은 docs/CARDS.md. http(s) 주소만 링크로 쓴다.
+const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '');
 function newsCard(item) {
-  const link = item.url && item.url !== '#';
+  const link = !!safeUrl(item.url);
   const media = h(link ? 'a' : 'div', { class: 'media r43', href: link ? item.url : null, target: '_blank', rel: 'noopener', html: art(item) });
   media.append(h('span', { class: 'badge' }, item.topicLabel || '뉴스'));
   return h('article', { class: 'card' },
@@ -349,12 +354,31 @@ function studyCard(item) {
     item.sub ? h('div', { class: 'latin' }, item.sub) : null,
     item.hint ? h('div', { class: 'hint' }, item.hint) : null,
     h('div', { class: 'tap' }, '눌러서 뒤집기'));
-  $('span', front.children[2]).textContent = (item.deck || '공부') + ' · 잠깐 한 장';
+  $('span', front.children[2]).textContent = (item.deck || '공부') + (item.rep > 1 ? ` · 다시 한 번 ${item.rep}/${item.reps}` : ' · 잠깐 한 장');
   const card = h('article', { class: 'card study' }, h('div', { class: 'flip' }, front, back));
   card.addEventListener('click', () => card.classList.toggle('flipped'));
   return card;
 }
-const render = (item) => item.type === 'video' ? videoCard(item) : item.type === 'study' ? studyCard(item) : newsCard(item);
+// 처음 보는 종류(플러그인이 보낸 마감·메모 등)는 범용 카드로 그린다
+function genericCard(item) {
+  const url = safeUrl(item.url), img = safeUrl(item.image);
+  const media = img ? h('div', { class: 'media r169' }, h('img', { src: img, alt: '', loading: 'lazy' })) : null;
+  if (media) media.firstChild.addEventListener('error', () => media.remove());
+  return h('article', { class: 'card' },
+    h('div', { class: 'head' },
+      h('div', { class: 'av', style: 'background:#3a403e', html: I.news }),
+      h('div', { class: 'who' }, h('b', {}, item.source || '알림'), h('i', {}, ago(item.publishedAt))),
+      h('span', { class: 'chip' }, TYPE_LABEL[item.type] || item.type || '카드')),
+    media,
+    h('div', { class: 'body' },
+      h(url ? 'a' : 'p', { class: 'title', href: url || null, target: '_blank', rel: 'noopener' }, item.title || ''),
+      item.summary ? h('p', { class: 'summary' }, item.summary) : null,
+      item.tags?.length ? h('div', { class: 'tags' }, item.tags.map((t) => h('span', { class: 'chip' }, '#' + t))) : null),
+    h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), url ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener' }, '열기') : null));
+}
+const TYPE_LABEL = { news: '뉴스', video: '영상', study: '공부', note: '메모', deadline: '마감' };
+const RENDERERS = { news: newsCard, video: videoCard, study: studyCard };
+const render = (item) => (RENDERERS[item.type] || genericCard)(item);
 
 // ---------- 끝 화면 일러스트 ----------
 function nightArt() {
@@ -434,7 +458,7 @@ function showPast() {
       h('span', { class: 'dot' + (done ? ' read' : '') }),
       h('div', { style: 'flex:1;min-width:0' },
         h('b', {}, batchName(b.createdAt) + ' 피드'),
-        h('i', {}, `뉴스 ${c.news || 0} · 영상 ${c.video || 0} · 공부 ${c.study || 0}` + (done ? ' · 다 봤어' : seen ? ` · ${seen}개 봄` : '')),
+        h('i', {}, Object.entries(c).map(([k, n]) => `${TYPE_LABEL[k] || k} ${n}`).join(' · ') + (done ? ' · 다 봤어' : seen ? ` · ${seen}개 봄` : '')),
         h('div', { class: 'bar' }, h('div', { style: `width:${(seen / b.count * 100).toFixed(0)}%` })))));
   }
   if (!list.children.length) list.append(h('div', { class: 'empty' }, '아직 지난 피드가 없어.'));

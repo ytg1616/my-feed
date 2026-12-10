@@ -26,34 +26,43 @@ for (const t of cfg.topics) {
     const subs = subjects[t.id];
     const items = subs.map((s, k) => {
       n++;
-      const src = outlets[(k + fi) % outlets.length];
-      return { title: `[테스트] ${s} ${fi === 0 ? '' : '관련 후속'}`.trim(), src, host: 'example.com', link: `https://example.com/${t.id}/${fi}/${k}`, t: NOW - (k * 3 + fi) * 3600e3 };
+      const oi = (k + fi) % outlets.length, src = outlets[oi];
+      return { title: `[테스트] ${s} ${fi === 0 ? '' : '관련 후속'}`.trim(), src, host: `www.outlet${oi}.co.kr`, link: `https://example.com/${t.id}/${fi}/${k}`, t: NOW - (k * 3 + fi) * 3600e3 };
     });
     // 걸러져야 하는 것들
-    items.push({ title: '[사설] 테스트 사설은 빠져야 함', src: '가나일보', host: 'example.com', link: `https://example.com/op/${t.id}/${fi}`, t: NOW - 3600e3 });
-    items.push({ title: '테스트 오래된 기사', src: '다라신문', host: 'example.com', link: `https://example.com/old/${t.id}/${fi}`, t: NOW - 80 * 3600e3 });
+    items.push({ title: '[사설] 테스트 사설은 빠져야 함', src: '가나일보', host: 'www.outlet0.co.kr', link: `https://example.com/op/${t.id}/${fi}`, t: NOW - 3600e3 });
+    items.push({ title: '[인사] 테스트 인사 발령은 빠져야 함', src: '사아방송', host: 'www.outlet3.co.kr', link: `https://example.com/noise/${t.id}/${fi}`, t: NOW - 3600e3 });
+    items.push({ title: '테스트 기계번역 사이트 기사는 빠져야 함', src: 'Vietnam.vn', host: 'www.vietnam.vn', link: `https://example.com/vn/${t.id}/${fi}`, t: NOW - 3600e3 });
+    items.push({ title: '[홍길동의 과학산책] 테스트 기명 칼럼은 빠져야 함', src: '마바뉴스', host: 'www.outlet2.co.kr', link: `https://example.com/col/${t.id}/${fi}`, t: NOW - 3600e3 });
+    items.push({ title: '테스트 오래된 기사', src: '다라신문', host: 'www.outlet1.co.kr', link: `https://example.com/old/${t.id}/${fi}`, t: NOW - 80 * 3600e3 });
     const f = `news-${t.id}-${fi}.xml`;
     await writeFile(path.join(DIR, f), rss(items));
     map[feedUrl(spec)] = f;
   }
 }
 
-const atom = (ch, vids) => `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">${vids.map((v) => `<entry><yt:videoId>${v.id}</yt:videoId><title>${esc(v.title)}</title><published>${new Date(v.t).toISOString()}</published><author><name>${ch}</name></author><media:group><media:description>테스트 설명</media:description></media:group></entry>`).join('')}</feed>`;
+const atom = (ch, vids) => `<?xml version="1.0"?><feed xmlns:yt="http://www.youtube.com/xml/schemas/2015" xmlns:media="http://search.yahoo.com/mrss/">${vids.map((v) => `<entry><yt:videoId>${v.id}</yt:videoId>${v.link ? `<link rel="alternate" href="${v.link}"/>` : ''}<title>${esc(v.title)}</title><published>${new Date(v.t).toISOString()}</published><author><name>${ch}</name></author><media:group><media:description>테스트 설명</media:description></media:group></entry>`).join('')}</feed>`;
+// 영상 피드. withLinks: 피드에 <link>가 있어 쇼츠 여부가 피드만으로 정해지는 경우(실제 유튜브와 같음).
+// 링크가 없는 채널은 /shorts/ID 응답으로 판별하는 예비 경로를 시험한다 (-002는 동의 화면으로 튕기는 경우 → 모름).
 const chans = [
-  ['UCsXVk37bltHxD1rDPwtNM8Q', 'kz-en', 'Kurzgesagt test video', 4],
-  ['UCtestKoreanKurzgesagt01', 'kz-ko', '쿠르츠게작트 테스트 영상', 6],
-  ['UCtestHobbyScience000001', 'hobby', '취미는 과학 테스트 영상', 6],
+  [ytFeedUrl('UCsXVk37bltHxD1rDPwtNM8Q'), 'kz-en', 'Kurzgesagt test video', 4, true],
+  [ytFeedUrl('UC8rKCy_tipwTEY3RdkNCKmw'), 'kz-ko', '쿠르츠게작트 테스트 영상', 6, false],
+  ['https://www.youtube.com/feeds/videos.xml?playlist_id=PLkKcqR2KGxgzqeKZo1Rx93kJFokuVkpye', 'hobby', '취미는 과학 테스트 영상', 6, true],
 ];
-for (const [id, slug, title, count] of chans) {
-  const vids = Array.from({ length: count }, (_, k) => ({ id: `${slug}-${String(k).padStart(3, '0')}`.padEnd(11, 'x').slice(0, 11), title: `${title} ${k + 1}`, t: NOW - k * 9 * 864e5 }));
+for (const [url, slug, title, count, withLinks] of chans) {
+  const vids = Array.from({ length: count }, (_, k) => {
+    const id = `${slug}-${String(k).padStart(3, '0')}`.padEnd(11, 'x').slice(0, 11);
+    const short = id.includes('-001');
+    return { id, title: `${title} ${k + 1}`, t: NOW - k * 9 * 864e5, link: withLinks ? `https://www.youtube.com/${short ? 'shorts/' + id : 'watch?v=' + id}` : '' };
+  });
   const f = `yt-${slug}.xml`;
   await writeFile(path.join(DIR, f), atom(title, vids));
-  map[ytFeedUrl(id)] = f;
-  for (const v of vids) map[`https://www.youtube.com/shorts/${v.id}`] = v.id.endsWith('1x') || v.id.includes('-001') ? 200 : 303;
+  map[url] = f;
+  for (const v of vids) {
+    map[`https://www.youtube.com/shorts/${v.id}`] = v.id.includes('-001') ? 200
+      : v.id.includes('-002') ? { status: 302, location: 'https://consent.youtube.com/m?continue=x' }
+      : { status: 303, location: `https://www.youtube.com/watch?v=${v.id}` };
+  }
 }
-await writeFile(path.join(DIR, 'search-kz.html'), '<script>var x={"channelId":"UCtestKoreanKurzgesagt01"}</script>');
-await writeFile(path.join(DIR, 'search-hobby.html'), '<link href="https://www.youtube.com/channel/UCtestHobbyScience000001">');
-map[`https://www.youtube.com/results?search_query=${encodeURIComponent('한 눈에 보는 세상 Kurzgesagt')}&sp=EgIQAg%3D%3D`] = 'search-kz.html';
-map[`https://www.youtube.com/results?search_query=${encodeURIComponent('취미는 과학')}&sp=EgIQAg%3D%3D`] = 'search-hobby.html';
 await writeFile(path.join(DIR, 'map.json'), JSON.stringify(map, null, 1));
 console.log('fixtures:', Object.keys(map).length, 'urls,', n, 'news');

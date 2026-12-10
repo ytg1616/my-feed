@@ -4,9 +4,9 @@ on:
   schedule:
     - cron: '17 */6 * * *'   # 6시간마다 (UTC 기준 17분). 주기를 바꾸려면 여기와 config/sources.json의 updateEveryHours를 같이 바꿔
   workflow_dispatch:          # Actions 탭에서 손으로 바로 돌리기
-  push:
+  push:                       # 화면·설정·코드를 고쳐서 push하면 수집 없이 다시 배포만
     branches: [main]
-    paths: ['site/**', 'config/**', 'collector/**']
+    paths: ['site/**', 'config/**', 'collector/**', 'inbox/**', '.github/**', 'package*.json']
 
 permissions:
   contents: write
@@ -20,13 +20,17 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version: 26        # 로컬(노트북)에서 검증한 버전과 맞춤
           cache: npm
       - run: npm ci
+      - run: npm test
       - name: 수집
         if: github.event_name != 'push'
         run: node collector/collect.mjs
@@ -36,10 +40,14 @@ jobs:
           git config user.name "feed-bot"
           git config user.email "feed-bot@users.noreply.github.com"
           git add site/data data
-          git diff --cached --quiet || git commit -m "피드 업데이트 $(date -u +%Y-%m-%dT%H:%MZ)"
-          git push
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+          git diff --cached --quiet && exit 0
+          git commit -m "피드 업데이트 $(date -u +%Y-%m-%dT%H:%MZ)"
+          # 수집하는 사이에 존이 push했으면 그 위에 얹어서 다시 시도 (봇은 site/data, data만 건드려서 충돌이 거의 없음)
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
-      - uses: actions/deploy-pages@v4
+      - id: deployment
+        uses: actions/deploy-pages@v5
