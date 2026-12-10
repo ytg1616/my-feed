@@ -28,9 +28,11 @@
 - docs/CARDS.md — 카드 계약, 다른 프로그램을 플러그인(JSON Feed)으로 꽂는 방법
 - data/state.json — 본 항목·공부 횟수 / site/data/index.json — 배치 목록 + 소스별 health
 
-## 지금 상태 (2026-12-08)
-- 실제 네트워크 수집·화면 확인 완료. GitHub 저장소·Pages 배포 아직 안 함
-- 다음: `gh repo create`(공개) → push → Settings → Pages → Source: GitHub Actions → 워크플로 수동 실행 → 아이폰 Safari 공유 → 홈 화면에 추가
+## 지금 상태 (2026-12-10)
+- 배포됨: https://ytg1616.github.io/my-feed/ (공개 저장소 ytg1616/my-feed, Pages Source = GitHub Actions)
+- 6시간마다 자동 수집. 미국 서버에서도 소스 17/17 성공 확인. 손으로 돌리기: `gh workflow run update.yml`
+- 봇이 site/data·data를 커밋하니 **작업 전에 `git pull`** 부터
+- 남은 일: 아이폰 Safari → 공유 → 홈 화면에 추가 (존이 직접)
 
 ## 나중에 만들 것 (트리거가 오면)
 - 다른 기기 동기화 → 계정 대신 저장 목록 내보내기/가져오기 / 남과 공유 → 템플릿 저장소로 fork
