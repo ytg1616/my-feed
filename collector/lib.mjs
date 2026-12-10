@@ -120,11 +120,13 @@ function pickPlain(o) {
 // http(s) 주소만 통과 (javascript: 같은 주소가 화면 링크로 들어가지 않게)
 export const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u.trim()) ? u.trim() : '');
 
+// 채널 페이지에서 "이 페이지의 주인" 채널 ID만 읽는다. 페이지 안의 아무 "channelId"나 잡으면
+// 추천·연관 채널(예: @kurzgesagt 페이지의 Nightshift)이 먼저 걸려서 엉뚱한 채널이 된다 (2026-12-10 실제로 겪음).
 export function findChannelId(html) {
   const pats = [
-    /"channelId":"(UC[\w-]{22})"/,
+    /<link rel="canonical" href="https:\/\/www\.youtube\.com\/channel\/(UC[\w-]{22})"/,
+    /<meta itemprop="identifier" content="(UC[\w-]{22})"/,
     /"externalId":"(UC[\w-]{22})"/,
-    /youtube\.com\/channel\/(UC[\w-]{22})/,
   ];
   for (const p of pats) { const m = html.match(p); if (m) return m[1]; }
   return null;

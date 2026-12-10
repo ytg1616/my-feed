@@ -5,7 +5,9 @@
   "scripts": {
     "collect": "node collector/collect.mjs",
     "test": "node collector/test.mjs",
-    "demo": "node collector/make-demo.mjs site/data"
+    "demo": "node collector/make-demo.mjs site/data",
+    "sync-kit": "node tools/sync-kit.mjs",
+    "add-channel": "node collector/add-channel.mjs"
   },
   "dependencies": {
     "fast-xml-parser": "^5.12.1"

@@ -68,4 +68,6 @@ Safari로 페이지 열기 → 공유 버튼 → 홈 화면에 추가.
 npm ci
 npm test        # 규칙 테스트
 npm run collect # 실제로 수집 (인터넷 필요, 결과가 진짜 기록이 됨)
+npm run add-channel -- @핸들        # 영상 채널 확인 (맞으면 끝에 --yes 붙여서 추가)
+npm run sync-kit                    # kurz-style-kit의 그리기 코드를 site/lib/로 복사
 ```

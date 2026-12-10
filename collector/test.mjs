@@ -1,7 +1,7 @@
 // 수집기 테스트: 가짜 RSS로 임시 폴더에서 두 번 돌려 규칙이 지켜지는지 확인
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { mkdtempSync, cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
+import { mkdtempSync, cpSync, readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
@@ -127,11 +127,58 @@ assert.deepEqual(Object.keys(JSON.parse(readFileSync(path.join(T, 'data/state.js
 assert.equal(outletKey({ sourceUrl: 'https://biz.chosun.com', source: 'Chosunbiz' }), outletKey({ sourceUrl: 'https://www.chosun.com', source: '조선일보' }));
 assert.throws(() => parseJsonFeed('{"nope":1}', { id: 'x' }), /JSON Feed/);
 // 13) 화면 스크립트 문법 검사 (실행하지 않고 읽기만). 화면이 통째로 하얗게 나오는 실수를 미리 잡는다.
+//     일반 스크립트는 vm.Script로, 모듈 스크립트(import 있음)는 임시 .mjs 파일로 저장해 node --check로.
 const html = readFileSync(path.join(ROOT, 'site/index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-assert.ok(scripts.length >= 1, '화면 스크립트 있음');
-for (const code of [...scripts, readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8')]) new vm.Script(code);
+const scripts = [...html.matchAll(/<script( type="module")?>([\s\S]*?)<\/script>/g)];
+assert.ok(scripts.some((m) => m[1]), '화면 본체는 모듈 스크립트');
+for (const [, mod, code] of scripts) {
+  if (!mod) { new vm.Script(code); continue; }
+  const f = path.join(T, 'site-check.mjs'); writeFileSync(f, code);
+  const r = spawnSync(process.execPath, ['--check', f], { encoding: 'utf8' });
+  assert.equal(r.status, 0, '화면 모듈 스크립트 문법 오류:\n' + r.stderr);
+}
+new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
+// 14) 그리기 사본(site/lib/flat.mjs): 화면이 쓰는 이름이 있고, 두 테마 모두 깨진 값 없이 그려지는지
+{
+  const kit = await import(pathToFileURL(path.join(ROOT, 'site/lib/flat.mjs')).href);
+  for (const name of ['scene', 'nightScene', 'palettes']) assert.ok(kit[name], 'lib/flat.mjs에 ' + name + ' 있음');
+  for (const p of ['feed', 'cosmos']) for (const t of ['science', 'current', 'culture', 'game', 'video', undefined]) {
+    const svg = kit.scene(t || 'science', { seed: 'n-1', palette: kit.palettes[p], w: null, h: null, className: 'art' });
+    assert.ok(svg.includes('class="art"') && !/width="|NaN|undefined/.test(svg.slice(0, svg.indexOf('>'))) && !/NaN|undefined/.test(svg), `${p}/${t} 그림`);
+  }
+  assert.ok(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8').includes("'lib/flat.mjs'"), 'sw.js가 그리기 사본도 캐시');
+  // 이 노트북처럼 키트 원본이 옆에 있으면 사본이 최신인지도 본다 (Actions 서버엔 없으니 건너뜀)
+  const { KIT_SRC, COPY, HEADER } = await import(pathToFileURL(path.join(ROOT, 'tools/sync-kit.mjs')).href);
+  if (existsSync(KIT_SRC)) assert.equal(readFileSync(COPY, 'utf8'), HEADER + readFileSync(KIT_SRC, 'utf8'), '키트 원본이 바뀜 → npm run sync-kit');
+}
 
+// 15) 채널 추가 도구(add-channel): 입력 가리기, sources.json에 한 줄 끼우기(빈 줄 보존), 중복 판정
+{
+  const { parseInput, insertChannel, sameChannel, describeFeed } = await import(pathToFileURL(path.join(ROOT, 'collector/add-channel.mjs')).href);
+  assert.deepEqual(parseInput('https://www.youtube.com/@kurzgesagt'), { handle: 'kurzgesagt' });
+  assert.deepEqual(parseInput('@취미는과학'), { handle: '취미는과학' });
+  assert.deepEqual(parseInput('UCsXVk37bltHxD1rDPwtNM8Q'), { channelId: 'UCsXVk37bltHxD1rDPwtNM8Q' });
+  assert.deepEqual(parseInput('https://www.youtube.com/channel/UCsXVk37bltHxD1rDPwtNM8Q/videos'), { channelId: 'UCsXVk37bltHxD1rDPwtNM8Q' });
+  assert.deepEqual(parseInput('https://www.youtube.com/playlist?list=PLkKcqR2KGxgzqeKZo1Rx93kJFokuVkpye'), { playlistId: 'PLkKcqR2KGxgzqeKZo1Rx93kJFokuVkpye' });
+  assert.throws(() => parseInput('그냥 글자'), /채널 주소/);
+  const real = readFileSync(path.join(ROOT, 'config/sources.json'), 'utf8');
+  const ch = { name: '새 채널 "따옴표" [괄호]', channelId: 'UC' + 'a'.repeat(22), lang: 'ko' };
+  const out = insertChannel(real, ch);
+  assert.deepEqual(JSON.parse(out).channels.at(-1), ch, '마지막에 들어감');
+  assert.equal(out.split('\n\n').length, real.split('\n\n').length, '빈 줄(구역 나눔) 그대로');
+  assert.equal(JSON.parse(insertChannel('{"a":1,"channels":[]}', ch)).channels.length, 1, '빈 배열에도');
+  assert.ok(sameChannel(JSON.parse(real).channels[0], { channelId: JSON.parse(real).channels[0].channelId }));
+  assert.ok(!sameChannel({ name: 'x' }, { name: 'y' }), 'ID 없으면 같은 채널 아님');
+  const FX = path.join(T, 'collector/fixtures');
+  const atom = readdirSync(FX).find((f) => f.startsWith('yt-'));
+  const d = describeFeed(readFileSync(path.join(FX, atom), 'utf8'));
+  assert.ok(d.videos.length > 0 && d.videos[0].title, '피드 요약');
+  // 채널 페이지에 연관 채널 ID가 먼저 나와도 페이지 주인(canonical)을 고른다
+  const { findChannelId } = await import(pathToFileURL(path.join(ROOT, 'collector/lib.mjs')).href);
+  const other = 'UC' + 'o'.repeat(22), owner = 'UC' + 'k'.repeat(22);
+  assert.equal(findChannelId(`{"channelId":"${other}"}<link rel="canonical" href="https://www.youtube.com/channel/${owner}">`), owner);
+  assert.equal(findChannelId(`{"channelId":"${other}"}`), null, '주인 표시가 없으면 모른다고 함');
+}
 console.log('순서:', first.items.map((x) => x.type[0]).join(''));
 console.log('언론사별:', JSON.stringify(per), '정치:', pol, '채널별:', JSON.stringify(perCh), '배치 수:', batches.length);
 console.log('ALL TESTS PASSED');

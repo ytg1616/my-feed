@@ -14,12 +14,23 @@
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<script>try{if(JSON.parse(localStorage.getItem('mf.theme'))==='cosmos')document.documentElement.dataset.theme='cosmos'}catch{}</script>
 <style>
 :root{
   --bg:#0e0f0f; --s1:#171918; --s2:#202322; --line:#2a2d2c;
   --text:#eceeed; --muted:#8c9290; --dim:#5d6361;
   --green:#00704a; --bright:#00a862; --house:#1e3932; --mint:#d4e9e2; --gold:#cba258;
   --r:18px; --top:env(safe-area-inset-top); --bot:env(safe-area-inset-bottom);
+  --topbg:rgba(14,15,15,.92); --tabbg:rgba(14,15,15,.94); --onbright:#03261a; --dash:#3a3f3d;
+  --study-line:#2b5446; --study-deck:#9fd8c0; --study-hint:#b9dccd; --study-tap:#7fbfa5; --study-li:#e6f2ed; --blob:#24463b;
+}
+/* 쿠르츠풍 테마: 순수한 검정 대신 짙은 남색·보라, 청록 + 노랑 (색은 kurz-style-kit의 cosmos 팔레트) */
+:root[data-theme="cosmos"]{
+  --bg:#070b2b; --s1:#0f1440; --s2:#1a1f55; --line:#252b66;
+  --text:#f4f1ff; --muted:#a9a6d6; --dim:#6a68a0;
+  --green:#1b7fb3; --bright:#3ddbd9; --house:#141a5c; --mint:#f4f1ff; --gold:#ffc857;
+  --topbg:rgba(7,11,43,.9); --tabbg:rgba(7,11,43,.94); --onbright:#062a35; --dash:#2f3678;
+  --study-line:#2a3380; --study-deck:#b39cff; --study-hint:#c9c3f0; --study-tap:#9a93d6; --study-li:#ebe8ff; --blob:#1e2670;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;background:var(--bg);color:var(--text)}
@@ -29,7 +40,7 @@ a{color:inherit;text-decoration:none}
 .app{max-width:520px;margin:0 auto;min-height:100vh;padding-bottom:calc(76px + var(--bot))}
 
 /* 상단 */
-.top{position:sticky;top:0;z-index:20;background:rgba(14,15,15,.92);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);padding:calc(10px + var(--top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:20;background:var(--topbg);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);padding:calc(10px + var(--top)) 16px 10px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--line)}
 .logo{width:30px;height:30px;flex:none}
 .word{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--mint)}
 .word b{color:var(--bright);font-weight:700}
@@ -38,11 +49,14 @@ a{color:inherit;text-decoration:none}
 .pill.done{background:var(--green);color:#fff}
 .back{display:none;width:32px;height:32px;border-radius:50%;align-items:center;justify-content:center;margin-left:-6px}
 .back.on{display:flex}
+.theme{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--muted);flex:none}
+.theme svg{width:21px;height:21px}
+.theme:active{background:var(--s2)}
 
 .sub{padding:14px 18px 4px;display:flex;align-items:baseline;gap:8px}
 .sub h2{margin:0;font-size:17px;font-weight:700;letter-spacing:-.01em}
 .sub span{color:var(--muted);font-size:13px}
-.demo{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--s1);border:1px dashed #3a3f3d;color:var(--muted);font-size:13px}
+.demo{margin:10px 16px 0;padding:10px 14px;border-radius:14px;background:var(--s1);border:1px dashed var(--dash);color:var(--muted);font-size:13px}
 
 /* 카드 공통 */
 .feed{padding:8px 12px 20px;display:flex;flex-direction:column;gap:14px}
@@ -50,6 +64,7 @@ a{color:inherit;text-decoration:none}
 @keyframes in{to{opacity:1;transform:none}}
 .head{display:flex;align-items:center;gap:10px;padding:12px 14px}
 .av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
+.av{color:var(--mint)}
 .av svg{width:18px;height:18px}
 .who{min-width:0;flex:1}
 .who b{display:block;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -61,7 +76,7 @@ a{color:inherit;text-decoration:none}
 .r43{aspect-ratio:4/3}.r169{aspect-ratio:16/9}.r916{aspect-ratio:9/16;max-height:72vh;margin:0 auto}
 .media iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
 .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
-.play span{width:62px;height:62px;border-radius:50%;background:rgba(14,15,15,.72);display:flex;align-items:center;justify-content:center;border:2px solid rgba(212,233,226,.5)}
+.play span{color:var(--mint);width:62px;height:62px;border-radius:50%;background:rgba(14,15,15,.72);display:flex;align-items:center;justify-content:center;border:2px solid rgba(212,233,226,.5)}
 .badge{position:absolute;left:10px;top:10px;font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:rgba(14,15,15,.75);color:var(--mint)}
 .body{padding:12px 16px 4px}
 .title{font-size:16px;font-weight:600;line-height:1.45;letter-spacing:-.01em;margin:0}
@@ -75,20 +90,20 @@ a{color:inherit;text-decoration:none}
 .open{margin-left:auto;font-size:13px;font-weight:600;color:var(--bright);padding:8px 10px}
 
 /* 공부 카드 */
-.study{background:var(--house);border-color:#2b5446;cursor:pointer;perspective:900px}
+.study{background:var(--house);border-color:var(--study-line);cursor:pointer;perspective:900px}
 .flip{display:grid;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
 .study.flipped .flip{transform:rotateY(180deg)}
 .face{grid-area:1/1;position:relative;overflow:hidden;padding:18px 20px 18px;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .face.backside{transform:rotateY(180deg)}
-.deck{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:#9fd8c0}
+.deck{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--study-deck)}
 .term{font-size:30px;font-weight:800;letter-spacing:-.03em;margin:14px 0 2px;color:#fff}
 .latin{font-size:15px;color:var(--mint);font-style:italic;opacity:.9}
-.hint{margin-top:16px;font-size:14px;color:#b9dccd}
-.tap{margin-top:14px;font-size:12px;color:#7fbfa5}
+.hint{margin-top:16px;font-size:14px;color:var(--study-hint)}
+.tap{margin-top:14px;font-size:12px;color:var(--study-tap)}
 .study ul{margin:10px 0 0;padding:0;list-style:none}
-.study li{padding:8px 0;border-top:1px solid #2b5446;font-size:14px;color:#e6f2ed}
+.study li{padding:8px 0;border-top:1px solid var(--study-line);font-size:14px;color:var(--study-li)}
 .study li:first-child{border-top:0}
-.blob{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:#24463b;pointer-events:none}
+.blob{position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:var(--blob);pointer-events:none}
 .blob2{position:absolute;right:46px;top:58px;width:16px;height:16px;border-radius:50%;background:var(--gold);opacity:.85;pointer-events:none}
 
 /* 끝 화면 */
@@ -113,12 +128,12 @@ a{color:inherit;text-decoration:none}
 .empty b{display:block;color:var(--text);font-size:17px;margin-bottom:4px}
 
 /* 하단 탭 */
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,15,15,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--bot))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--tabbg);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:6px 0 calc(6px + var(--bot))}
 .tabs div{max-width:520px;margin:0 auto;display:flex}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--dim);font-size:11px;font-weight:600;position:relative}
 .tab svg{width:24px;height:24px}
 .tab.on{color:var(--bright)}
-.tab .n{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bright);color:#062;font-size:10px;line-height:16px;padding:0 4px;color:#03261a}
+.tab .n{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bright);color:#062;font-size:10px;line-height:16px;padding:0 4px;color:var(--onbright)}
 .toast{position:fixed;left:50%;top:calc(64px + var(--top));transform:translate(-50%,-20px);opacity:0;transition:.35s;z-index:30;background:var(--green);color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:99px;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 </style>
@@ -127,10 +142,11 @@ a{color:inherit;text-decoration:none}
 <div class="app">
   <header class="top">
     <button class="back" id="back" aria-label="뒤로"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
-    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#00704a"/><circle cx="12.5" cy="13" r="6.5" fill="#d4e9e2"/><circle cx="14.8" cy="11.2" r="5.2" fill="#00704a"/><circle cx="22" cy="21" r="2.2" fill="#cba258"/></svg>
+    <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" style="fill:var(--green)"/><circle cx="12.5" cy="13" r="6.5" style="fill:var(--mint)"/><circle cx="14.8" cy="11.2" r="5.2" style="fill:var(--green)"/><circle cx="22" cy="21" r="2.2" style="fill:var(--gold)"/></svg>
     <div class="word">my<b>.</b>feed</div>
     <div class="sp"></div>
     <div class="pill" id="pill" hidden>0 / 30</div>
+    <button class="theme" id="theme" aria-label="테마 바꾸기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="5.5"/><path d="M12 6.5a5.5 5.5 0 0 0 0 11z" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="3.2" transform="rotate(-20 12 12)"/></svg></button>
   </header>
   <main id="main"></main>
 </div>
@@ -141,8 +157,9 @@ a{color:inherit;text-decoration:none}
 </div></nav>
 <div class="toast" id="toast"></div>
 
-<script>
-'use strict';
+<script type="module">
+// 모듈 스크립트(엄격 모드 자동). 그리기 코드는 kurz-style-kit 사본을 불러온다.
+import { scene, nightScene, palettes } from './lib/flat.mjs';
 // ---------- 저장소 (기기 안에만 저장) ----------
 const store = {
   get(k, d) { try { const v = localStorage.getItem('mf.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
@@ -187,84 +204,23 @@ function batchName(iso) {
 }
 
 // ---------- 일러스트 (평평한 도형, 쿠르츠게작트 느낌) ----------
-function rng(seed) { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) | 0; return () => ((x = (x * 1103515245 + 12345) | 0) >>> 0) / 4294967296; }
-let clipN = 0;
-function stars(r, n, w, h, cols) {
-  let s = '';
-  for (let i = 0; i < n; i++) {
-    const x = r() * w, y = r() * h, rad = r() < .15 ? 2.6 : 1 + r() * 1.2;
-    s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rad.toFixed(1)}" fill="${cols[i % cols.length]}" opacity="${(.45 + r() * .55).toFixed(2)}"/>`;
-  }
-  return s;
-}
-function planet(cx, cy, R, base, shade, r) {
-  const id = 'c' + (++clipN);
-  const dx = R * (.35 + r() * .25), dy = -R * (.25 + r() * .2);
-  let spots = '';
-  for (let i = 0; i < 3; i++) spots += `<circle cx="${(cx - R * .5 + r() * R).toFixed(1)}" cy="${(cy - R * .5 + r() * R).toFixed(1)}" r="${(R * (.08 + r() * .12)).toFixed(1)}" fill="${shade}" opacity=".55"/>`;
-  return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R}"/></clipPath>
-  <g clip-path="url(#${id})"><circle cx="${cx}" cy="${cy}" r="${R}" fill="${base}"/>${spots}<circle cx="${cx + dx}" cy="${cy - dy}" r="${R}" fill="${shade}" opacity=".55" transform="translate(${R * .55} ${R * .25})"/></g>`;
-}
-function art(item) {
-  const r = rng(item.id), W = 400, H = 300;
-  const t = item.topic || 'science';
-  let bg = '#1e3932', body = '';
-  if (t === 'science') {
-    bg = r() < .5 ? '#1e3932' : '#16231f';
-    body = stars(r, 26, W, H, ['#d4e9e2', '#cba258', '#9fd8c0'])
-      + `<ellipse cx="225" cy="160" rx="128" ry="26" fill="none" stroke="#cba258" stroke-width="7" opacity=".85" transform="rotate(-14 225 160)"/>`
-      + planet(225, 160, 74, '#00a862', '#00704a', r)
-      + `<path d="M 97 160 A 128 26 0 0 0 353 160" fill="none" stroke="#cba258" stroke-width="7" stroke-linecap="round" transform="rotate(-14 225 160)"/>`
-      + planet(70 + r() * 30, 70 + r() * 30, 18, '#d4e9e2', '#9fd8c0', r);
-  } else if (t === 'current') {
-    bg = '#1b1e1d';
-    const gid = 'c' + (++clipN);
-    let land = '';
-    for (let i = 0; i < 5; i++) land += `<ellipse cx="${(150 + r() * 120).toFixed(0)}" cy="${(90 + r() * 120).toFixed(0)}" rx="${(18 + r() * 34).toFixed(0)}" ry="${(12 + r() * 22).toFixed(0)}" fill="#00a862"/>`;
-    body = stars(r, 18, W, H, ['#d4e9e2', '#5d6361'])
-      + `<ellipse cx="210" cy="152" rx="150" ry="44" fill="none" stroke="#5d6361" stroke-width="2" stroke-dasharray="6 9" transform="rotate(-8 210 152)"/>`
-      + `<clipPath id="${gid}"><circle cx="210" cy="152" r="86"/></clipPath><g clip-path="url(#${gid})"><circle cx="210" cy="152" r="86" fill="#00704a"/>${land}<circle cx="268" cy="182" r="86" fill="#0e2a20" opacity=".45"/></g>`
-      + `<circle cx="352" cy="118" r="13" fill="#d4e9e2"/><circle cx="357" cy="114" r="13" fill="#9fd8c0" opacity=".5"/>`
-      + `<rect x="74" y="178" width="22" height="12" rx="3" fill="#cba258"/><rect x="58" y="181" width="12" height="6" rx="2" fill="#d4e9e2"/><rect x="100" y="181" width="12" height="6" rx="2" fill="#d4e9e2"/>`;
-  } else if (t === 'culture') {
-    bg = '#1e3932';
-    let grooves = '';
-    for (let k = 0; k < 6; k++) grooves += `<circle cx="200" cy="155" r="${92 - k * 11}" fill="none" stroke="#2c302f" stroke-width="2"/>`;
-    let bars = '';
-    for (let k = 0; k < 9; k++) { const hh = 14 + r() * 56; bars += `<rect x="${30 + k * 13}" y="${262 - hh}" width="8" height="${hh.toFixed(0)}" rx="4" fill="${k % 3 ? '#00a862' : '#cba258'}"/>`; }
-    body = `<circle cx="200" cy="155" r="104" fill="#111312"/>${grooves}<circle cx="200" cy="155" r="30" fill="#cba258"/><circle cx="200" cy="155" r="5" fill="#111312"/>`
-      + `<path d="M 152 74 A 104 104 0 0 1 252 66" fill="none" stroke="#d4e9e2" stroke-width="3" opacity=".25" stroke-linecap="round"/>`
-      + bars + `<circle cx="338" cy="68" r="10" fill="#d4e9e2"/><rect x="345" y="26" width="4" height="44" rx="2" fill="#d4e9e2"/><path d="M349 26 q18 6 14 22" fill="none" stroke="#d4e9e2" stroke-width="4" stroke-linecap="round"/>`;
-  } else if (t === 'game') {
-    bg = '#1b1e1d';
-    let px = '';
-    for (let k = 0; k < 14; k++) px += `<rect x="${(r() * W).toFixed(0)}" y="${(r() * H).toFixed(0)}" width="6" height="6" rx="1.5" fill="${k % 2 ? '#00a862' : '#cba258'}" opacity=".7"/>`;
-    body = px + `<rect x="100" y="104" width="200" height="104" rx="52" fill="#d4e9e2"/><rect x="100" y="150" width="200" height="58" rx="29" fill="#9fd8c0" opacity=".55"/>`
-      + `<rect x="140" y="146" width="40" height="13" rx="4" fill="#1e3932"/><rect x="153" y="133" width="13" height="40" rx="4" fill="#1e3932"/>`
-      + `<circle cx="244" cy="141" r="9" fill="#00a862"/><circle cx="264" cy="160" r="9" fill="#cba258"/><circle cx="225" cy="160" r="9" fill="#00704a"/><circle cx="244" cy="179" r="9" fill="#1e3932"/>`;
-  } else if (t === 'video') {
-    bg = '#16231f';
-    body = stars(r, 30, W, H, ['#d4e9e2', '#cba258', '#9fd8c0'])
-      + `<ellipse cx="200" cy="150" rx="150" ry="150" fill="none" stroke="#1e3932" stroke-width="40"/>`
-      + planet(200, 150, 70, '#d4e9e2', '#9fd8c0', r)
-      + planet(330, 70, 16, '#cba258', '#8a6d33', r) + planet(80, 230, 22, '#00a862', '#00704a', r);
-  } else {
-    body = stars(r, 22, W, H, ['#d4e9e2', '#cba258']) + planet(200, 150, 80, '#00a862', '#00704a', r);
-  }
-  return `<svg class="art" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="${W}" height="${H}" fill="${bg}"/>${body}</svg>`;
-}
+// 그리기 코드는 kurz-style-kit의 사본(lib/flat.mjs). 테마마다 팔레트만 바꿔 끼운다.
+const THEMES = { feed: { palette: palettes.feed, bar: '#0e0f0f' }, cosmos: { palette: palettes.cosmos, bar: '#070b2b' } };
+let theme = THEMES[store.get('theme')] ? store.get('theme') : 'feed';
+const pal = () => THEMES[theme].palette;
+const art = (item) => scene(item.topic || 'science', { seed: item.id, palette: pal(), w: null, h: null, className: 'art' });
 
 // ---------- 아이콘 ----------
 const I = {
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
   saved: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>',
   share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M8 8l4-4 4 4"/><path d="M6 12v7a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-7"/></svg>',
-  play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="#d4e9e2"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
-  news: '<svg viewBox="0 0 24 24" fill="none" stroke="#d4e9e2" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg>',
-  video: '<svg viewBox="0 0 24 24" fill="#d4e9e2"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  play: '<svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
+  news: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 6h14M5 11h14M5 16h9"/></svg>',
+  video: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>',
   book: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5z"/><path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5z"/></svg>',
 };
-const topicColor = { science: '#00704a', current: '#3a403e', culture: '#8a6d33', game: '#1e3932' };
+const avColor = (topic) => { const p = pal(); return { science: p.mainShade, current: p.groove, culture: p.warmShade, game: p.bgA, video: p.mainShade }[topic] || p.groove; };
 
 // ---------- 저장 ----------
 const isSaved = (id) => saved.some((s) => s.id === id);
@@ -295,7 +251,7 @@ function newsCard(item) {
   media.append(h('span', { class: 'badge' }, item.topicLabel || '뉴스'));
   return h('article', { class: 'card' },
     h('div', { class: 'head' },
-      h('div', { class: 'av', style: `background:${topicColor[item.topic] || '#2a2d2c'}`, html: I.news }),
+      h('div', { class: 'av', style: `background:${avColor(item.topic)}`, html: I.news }),
       h('div', { class: 'who' }, h('b', {}, item.source), h('i', {}, ago(item.publishedAt)))),
     media,
     h('div', { class: 'body' }, h(link ? 'a' : 'p', { class: 'title', href: link ? item.url : null, target: '_blank', rel: 'noopener' }, item.title)),
@@ -333,7 +289,7 @@ function videoCard(item) {
   media.dataset.video = '1';
   return h('article', { class: 'card' },
     h('div', { class: 'head' },
-      h('div', { class: 'av', style: 'background:#00704a', html: I.video }),
+      h('div', { class: 'av', style: `background:${avColor('video')}`, html: I.video }),
       h('div', { class: 'who' }, h('b', {}, item.channel), h('i', {}, ago(item.publishedAt))),
       item.channelLang === 'en' ? h('span', { class: 'chip' }, 'EN') : null),
     media,
@@ -366,7 +322,7 @@ function genericCard(item) {
   if (media) media.firstChild.addEventListener('error', () => media.remove());
   return h('article', { class: 'card' },
     h('div', { class: 'head' },
-      h('div', { class: 'av', style: 'background:#3a403e', html: I.news }),
+      h('div', { class: 'av', style: `background:${avColor()}`, html: I.news }),
       h('div', { class: 'who' }, h('b', {}, item.source || '알림'), h('i', {}, ago(item.publishedAt))),
       h('span', { class: 'chip' }, TYPE_LABEL[item.type] || item.type || '카드')),
     media,
@@ -381,18 +337,27 @@ const RENDERERS = { news: newsCard, video: videoCard, study: studyCard };
 const render = (item) => (RENDERERS[item.type] || genericCard)(item);
 
 // ---------- 끝 화면 일러스트 ----------
-function nightArt() {
-  const r = rng('end');
-  return `<svg viewBox="0 0 400 200" aria-hidden="true"><rect width="400" height="200" fill="#16231f"/>${stars(r, 40, 400, 140, ['#d4e9e2', '#cba258', '#9fd8c0'])}
-  <circle cx="300" cy="64" r="30" fill="#d4e9e2"/><circle cx="316" cy="54" r="28" fill="#16231f"/>
-  <ellipse cx="200" cy="236" rx="290" ry="80" fill="#1e3932"/><ellipse cx="80" cy="226" rx="160" ry="56" fill="#00704a"/>
-  <rect x="236" y="150" width="34" height="30" rx="8" fill="#d4e9e2"/><path d="M270 158 q14 2 10 14 q-3 6 -10 4" fill="none" stroke="#d4e9e2" stroke-width="5"/>
-  <path d="M246 138 q-6 -8 0 -16 M258 138 q-6 -8 0 -16" fill="none" stroke="#9fd8c0" stroke-width="3" stroke-linecap="round" opacity=".8"/>
-  <circle cx="120" cy="150" r="4" fill="#cba258"/><circle cx="160" cy="160" r="3" fill="#cba258"/></svg>`;
-}
+const nightArt = () => nightScene({ palette: pal() });
 function emptyArt() {
-  return `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="64" r="40" fill="#1e3932"/><circle cx="80" cy="64" r="40" fill="none" stroke="#00704a" stroke-width="3" stroke-dasharray="4 7"/><circle cx="68" cy="56" r="14" fill="#00a862"/><circle cx="74" cy="50" r="14" fill="#1e3932" opacity=".5"/><circle cx="122" cy="26" r="5" fill="#cba258"/><circle cx="30" cy="96" r="3" fill="#d4e9e2"/></svg>`;
+  const p = pal();
+  return `<svg viewBox="0 0 160 120" aria-hidden="true"><circle cx="80" cy="64" r="40" fill="${p.bgA}"/><circle cx="80" cy="64" r="40" fill="none" stroke="${p.mainShade}" stroke-width="3" stroke-dasharray="4 7"/><circle cx="68" cy="56" r="14" fill="${p.main}"/><circle cx="74" cy="50" r="14" fill="${p.bgA}" opacity=".5"/><circle cx="122" cy="26" r="5" fill="${p.warm}"/><circle cx="30" cy="96" r="3" fill="${p.light}"/></svg>`;
 }
+
+// ---------- 테마 ----------
+function applyTheme() {
+  document.documentElement.dataset.theme = theme;
+  document.querySelector('meta[name="theme-color"]').content = THEMES[theme].bar;
+}
+async function switchTheme() {
+  theme = theme === 'feed' ? 'cosmos' : 'feed';
+  store.set('theme', theme); applyTheme();
+  const y = window.scrollY;   // 그림을 새 팔레트로 다시 그리고, 보던 자리로 돌아간다
+  if (state.tab === 'feed' && state.viewing) await openBatch(state.viewing); else go(state.tab);
+  window.scrollTo(0, y);
+  toast(theme === 'cosmos' ? '우주 테마' : '기본 테마');
+}
+applyTheme();
+$('#theme').addEventListener('click', switchTheme);
 
 // ---------- 화면 ----------
 function nextUpdateText() {

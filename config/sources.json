@@ -69,6 +69,21 @@
       "name": "취미는 과학",
       "playlistId": "PLkKcqR2KGxgzqeKZo1Rx93kJFokuVkpye",
       "lang": "ko"
+    },
+    {
+      "name": "minutephysics",
+      "channelId": "UCUHW94eEFW7hkUMVaZz4eDg",
+      "lang": "en"
+    },
+    {
+      "name": "TED-Ed",
+      "channelId": "UCsooa4yRKGN_zEE8iknghZA",
+      "lang": "en"
+    },
+    {
+      "name": "안될과학 Unrealscience",
+      "channelId": "UCMc4EmuDxnHPc6pgGW-QWvQ",
+      "lang": "ko"
     }
   ],
 
