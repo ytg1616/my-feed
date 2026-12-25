@@ -7,12 +7,14 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { pickNews, pickVideos, videoLimit, pickStudy, studyGroups, repeatStudy, mix, sha } from './lib.mjs';
 import { ADAPTERS } from './sources/index.mjs';
+import { refreshBacklog, backlogCards, pickBacklog, findDead } from './backlog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...p) => path.join(ROOT, ...p);
 const FIXTURES = process.env.FEED_FIXTURES ? path.resolve(process.env.FEED_FIXTURES) : null;
 const NOW = process.env.FEED_NOW ? new Date(process.env.FEED_NOW).getTime() : Date.now();
 const UA = 'Mozilla/5.0 (my-feed personal reader)';
+const YT_KEY = (process.env.YOUTUBE_API_KEY || '').trim(); // 옛날 영상용. 없으면 그 기능만 쉰다
 const BATCH_FORMAT = 1; // 카드 계약 버전 (docs/CARDS.md)
 
 // BOM(Windows 메모장·PowerShell이 붙이는 보이지 않는 글자)이 있어도 읽히게
@@ -21,7 +23,7 @@ const writeJson = (f, v) => writeFile(f, JSON.stringify(v, null, 1) + '\n');
 const log = (...a) => console.log('[feed]', ...a);
 
 // ---------- 네트워크 (테스트 때는 fixtures 폴더에서 읽음) ----------
-async function fetchText(url, { manual = false } = {}) {
+async function fetchText(url, { manual = false, headers = {} } = {}) {
   if (FIXTURES) {
     const map = await readJson(path.join(FIXTURES, 'map.json'), {});
     const f = map[url];
@@ -33,7 +35,7 @@ async function fetchText(url, { manual = false } = {}) {
   for (let attempt = 0; attempt < 2; attempt++) {
     try {
       const r = await fetch(url, {
-        headers: { 'user-agent': UA, 'accept-language': 'ko-KR,ko;q=0.9' },
+        headers: { 'user-agent': UA, 'accept-language': 'ko-KR,ko;q=0.9', ...headers },
         redirect: manual ? 'manual' : 'follow',
         signal: AbortSignal.timeout(15000),
       });
@@ -83,7 +85,7 @@ function buildSources(cfg) {
 }
 
 // 화면이 쓰지 않는 필드는 배치에 싣지 않는다 (배치 크기 절약)
-const STRIP = ['rank', 'sourceUrl'];
+const STRIP = ['rank', 'sourceUrl', 'fromBacklog'];
 const slim = (x) => { const o = { ...x }; for (const k of STRIP) delete o[k]; return o; };
 
 // ---------- 메인 ----------
@@ -141,6 +143,26 @@ async function main() {
   const studySlots = (n) => (studyEvery ? Math.floor((n + Math.floor(n / (studyEvery - 1))) / studyEvery) : 0);
   const groupChannel = new Map();
   const pickedVideos = [...plugin.video, ...pickVideos(videos, Math.max(0, cfg.videoTarget - plugin.video.length), { perChannelCap: cfg.perChannelCap || 0, groupChannel })];
+  // 새 영상이 목표보다 적으면 옛날 영상으로 채운다 (채널 골고루, 이미 본 것 제외)
+  const store = await readJson(P('data/backlog.json'), { channels: {} });
+  const { errors: backlogErrors, wanted } = await refreshBacklog(store, cfg.channels || [], { key: YT_KEY, fetchText, channelIds: state.channelIds, now: NOW, log });
+  const dead = new Set(), inFeed = new Set(videos.map((v) => v.id));
+  const need = Math.max(0, cfg.videoTarget - pickedVideos.length);
+  let old = [];
+  for (let i = 0; i < 4 && need; i++) {
+    const pool = backlogCards(store, wanted, (id) => state.shown[id] || inFeed.has(id) || dead.has(id));
+    old = pickBacklog(pool, need, { picked: pickedVideos, perChannelCap: cfg.perChannelCap || 0, groupChannel });
+    let bad; try { bad = await findDead(old, { key: YT_KEY, fetchText }); } catch (e) { backlogErrors.push('재생 확인: ' + e.message); break; }
+    if (!bad.size) break;
+    for (const id of bad) dead.add('v-' + id);
+    old = old.filter((v) => !bad.has(v.videoId));
+  }
+  for (const c of Object.values(store.channels)) c.videos = c.videos.filter(([id]) => !dead.has('v-' + id));
+  if (old.length) log(`옛날 영상 ${old.length}개로 채움`);
+  if (Object.keys(store.channels).length) await writeFile(P('data/backlog.json'), JSON.stringify(store) + '\n');
+  pickedVideos.push(...old);
+  for (const v of old) if (v.group) groupChannel.set(v.group, v.channel);
+
   const pickedNews = [...plugin.news, ...pickNews(news, cfg, Math.max(0, contentSlots - pickedVideos.length - plugin.news.length), NOW)];
   // 뉴스가 부족해서 남는 칸은 영상으로 더 채운다 (채널 상한은 풀고, 쿠르츠 영/한 규칙은 유지)
   const room = contentSlots - pickedVideos.length - pickedNews.length;
@@ -153,6 +175,7 @@ async function main() {
 
   index.checkedAt = new Date(NOW).toISOString();
   index.updateEveryHours = cfg.updateEveryHours;
+  if (YT_KEY) health['youtube:옛날 영상'] = backlogErrors.length ? { ok: false, error: backlogErrors.join(' / ').slice(0, 200) } : { ok: true, count: old.length };
   index.health = summarizeHealth(index.health || {}, health, NOW);
 
   if (fresh < cfg.minNewItems) {

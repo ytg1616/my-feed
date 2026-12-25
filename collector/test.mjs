@@ -14,7 +14,7 @@ for (const d of ['config', 'collector', 'node_modules', 'package.json']) cpSync(
 const cfgPath = path.join(T, 'config/sources.json');
 const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
 const NOW1 = '2026-12-08T06:00:00Z';
-const run = (now, fixtures = 'collector/fixtures') => execFileSync('node', ['collector/collect.mjs'], { cwd: T, env: { ...process.env, FEED_FIXTURES: fixtures, FEED_NOW: now }, encoding: 'utf8' });
+const run = (now, fixtures = 'collector/fixtures', key = '') => execFileSync('node', ['collector/collect.mjs'], { cwd: T, env: { ...process.env, FEED_FIXTURES: fixtures, FEED_NOW: now, YOUTUBE_API_KEY: key }, encoding: 'utf8' });
 
 // ---------- 플러그인 (JSON Feed) 준비: 정상 2개 + 일부러 망가뜨린 3개 ----------
 mkdirSync(path.join(T, 'inbox'));
@@ -199,6 +199,45 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   assert.ok(off.items.some((x) => x.type === 'video') && share(off) <= 1 / 3 + 1e-9, '영상 1/3 이하 (공부 끔) ' + share(off));
   assert.equal(JSON.parse(readFileSync(path.join(T, 'data/state.json'), 'utf8')).study['anat-deltoid'], undefined, '끈 동안 공부 기록은 안 바뀜');
   console.log('공부 끔:', off.items.map((x) => x.type[0]).join(''), `영상 ${(share(off) * 100).toFixed(0)}%`, '| 실제 설정 studyOn =', liveStudyOn);
+}
+// 17) 옛날 영상: 키가 있으면 창고에서 채널 골고루 채우고, 못 보는 영상은 빼고, 반복하지 않는다. 키는 어디에도 안 남는다.
+{
+  const { listUrl, checkUrl, playlistOf, pickBacklog } = await import(pathToFileURL(path.join(ROOT, 'collector/backlog.mjs')).href);
+  const clean = () => { for (const d of ['site/data', 'data']) rmSync(path.join(T, d), { recursive: true, force: true }); };
+  const FX = path.join(T, 'collector/fixtures'), mapF = path.join(FX, 'map.json'), map = JSON.parse(readFileSync(mapF, 'utf8'));
+  const chans = cfg.channels.filter((c) => c.backlog !== false), KEY = 'TEST-SECRET-KEY';
+  assert.ok(!chans.some((c) => c.name.includes('Nutshell')), '쿠르츠 옛날 영상은 한국어판만');
+  chans.forEach((c, ci) => {   // 채널마다 두 쪽(3개 + 2개), 비공개 영상 하나 포함
+    const it = (k, at = '2021-03-01T00:00:00Z') => ({ snippet: { title: `옛날 ${c.name} ${k}` }, contentDetails: { videoId: `old${ci}-${k}`, ...(at ? { videoPublishedAt: at } : {}) } });
+    writeFileSync(path.join(FX, `api-${ci}-1.json`), JSON.stringify({ items: [it(0), it(1), it('private', null)], nextPageToken: 'P2' }));
+    writeFileSync(path.join(FX, `api-${ci}-2.json`), JSON.stringify({ items: [it(2), it(3)] }));
+    map[listUrl(playlistOf(c))] = `api-${ci}-1.json`; map[listUrl(playlistOf(c), 'P2')] = `api-${ci}-2.json`;
+  });
+  writeFileSync(mapF, JSON.stringify(map));
+  writeFileSync(cfgPath, JSON.stringify({ ...cfg, studyOn: false }));
+  const load = () => readdirSync(path.join(T, 'site/data/batches')).map((f) => JSON.parse(readFileSync(path.join(T, 'site/data/batches', f), 'utf8')));
+  const vids = (b) => b.items.filter((x) => x.type === 'video');
+  // 재생 확인 API가 실패해도 배치는 만들어지고 실패만 기록된다
+  clean(); run(NOW1, undefined, KEY); run('2026-12-08T12:00:00Z', undefined, KEY);
+  const bs = load(), ids = bs.flatMap(vids).map((v) => v.id);
+  assert.equal(new Set(ids).size, ids.length, '옛날 영상도 반복 없음');
+  assert.ok(ids.some((id) => id.startsWith('v-old')), '옛날 영상이 들어감');
+  assert.ok(!ids.some((id) => id.includes('private')), '비공개 영상 제외');
+  for (const b of bs) { assert.ok(vids(b).length / b.items.length <= 1 / 3 + 1e-9, '옛날 영상까지 합쳐 1/3 이하'); assert.ok(b.items.every((x) => !('fromBacklog' in x))); }
+  const ix = readFileSync(path.join(T, 'site/data/index.json'), 'utf8');
+  assert.equal(JSON.parse(ix).health['youtube:옛날 영상'].ok, false, '재생 확인 실패는 기록');
+  for (const f of ['site/data/index.json', 'data/state.json', 'data/backlog.json']) assert.ok(!readFileSync(path.join(T, f), 'utf8').includes(KEY), '키가 파일에 안 남음 ' + f);
+  // 키가 없으면 옛날 영상 없이 평소대로
+  clean(); run(NOW1); assert.ok(!load().flatMap(vids).some((v) => v.id.startsWith('v-old')), '키 없으면 쉼'); assert.ok(!existsSync(path.join(T, 'data/backlog.json')));
+  // 고르기: 적게 뽑힌 채널부터, 채널 상한, 같은 그룹은 한 채널만
+  const mk = (ch, n, group = '') => Array.from({ length: n }, (_, i) => ({ id: ch + i, videoId: ch + i, channel: ch, group }));
+  const got = pickBacklog([...mk('A', 9), ...mk('B', 9), ...mk('KO', 9, 'k')], 6, { picked: mk('A', 2), perChannelCap: 3, groupChannel: new Map([['k', 'EN']]) });
+  assert.equal(got.filter((v) => v.channel === 'A').length, 1); assert.equal(got.filter((v) => v.channel === 'B').length, 3); assert.equal(got.filter((v) => v.channel === 'KO').length, 0);
+  // 재생 확인: 지워진 것(목록에 없음)과 임베드가 막힌 것을 가려낸다
+  const { findDead } = await import(pathToFileURL(path.join(ROOT, 'collector/backlog.mjs')).href);
+  let sent; const deadSet = await findDead([{ videoId: 'a' }, { videoId: 'b' }, { videoId: 'c' }], { key: KEY, fetchText: async (u, o) => { sent = { u, o }; return { status: 200, body: JSON.stringify({ items: [{ id: 'a', status: { privacyStatus: 'public', embeddable: true } }, { id: 'b', status: { privacyStatus: 'public', embeddable: false } }] }) }; } });
+  assert.deepEqual([...deadSet].sort(), ['b', 'c']); assert.equal(sent.u, checkUrl(['a', 'b', 'c'])); assert.ok(!sent.u.includes(KEY) && sent.o.headers['x-goog-api-key'] === KEY, '키는 헤더로만');
+  console.log('옛날 영상:', bs.map((b) => vids(b).map((v) => (v.id.startsWith('v-old') ? 'o' : 'v')).join('')).join(' / '));
 }
 console.log('순서:', first.items.map((x) => x.type[0]).join(''));
 console.log('언론사별:', JSON.stringify(per), '정치:', pol, '채널별:', JSON.stringify(perCh), '배치 수:', batches.length);

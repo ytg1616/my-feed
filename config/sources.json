@@ -59,7 +59,8 @@
       "channelId": "UCsXVk37bltHxD1rDPwtNM8Q",
       "lang": "en",
       "group": "kurzgesagt",
-      "onlyRecentDays": 30
+      "onlyRecentDays": 30,
+      "backlog": false
     },
     {
       "name": "한눈에 보는 세상 – Kurzgesagt",

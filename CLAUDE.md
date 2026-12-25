@@ -27,6 +27,7 @@
 - config/sources.json — 주제·피드·채널·플러그인·규칙 숫자 / config/study.json — 공부 카드
 - collector/sources/ — 소스 어댑터(gnews, youtube, jsonfeed). 새 소스 종류 = 파일 하나 + index.mjs 한 줄
 - collector/lib.mjs — 파싱·거르기·고르기·섞기 (순수 함수) / collect.mjs — 네트워크·상태·배치 저장
+- collector/backlog.mjs — 옛날 영상 창고(YouTube Data API)
 - site/index.html — 화면. `RENDERERS`에 없는 카드 종류는 범용 카드로 그림 / sw.js — 오프라인 캐시
 - docs/CARDS.md — 카드 계약, 다른 프로그램을 플러그인(JSON Feed)으로 꽂는 방법
 - data/state.json — 본 항목·공부 횟수 / site/data/index.json — 배치 목록 + 소스별 health
@@ -36,7 +37,7 @@
 - 6시간마다 자동 수집. 미국 서버에서도 소스 17/17 성공 확인. 손으로 돌리기: `gh workflow run update.yml`
 - 봇이 site/data·data를 커밋하니 **작업 전에 `git pull`** 부터
 - 영상이 말랐음: 채널 6개의 최근 15개씩을 12월 16일쯤 다 써서 배치당 평균 1.6개. 유튜브 RSS가 가끔 503을 냄(다음 수집 때 회복)
-- **다음 할 일: 옛날 영상 꺼내 쓰기** — YouTube Data API로 채널 전체 목록을 받아 두고, 새 영상 먼저, 남는 자리는 아직 안 나온 옛날 영상으로. 쿠르츠 옛날 영상은 한국어판만. API 키는 존이 발급해서 GitHub Secrets에 (저장소가 공개라 파일에 적지 말 것)
+- 옛날 영상 꺼내 쓰기: 코드 완성(collector/backlog.mjs). **저장소 Secret `YOUTUBE_API_KEY`가 있어야 켜짐** (존이 발급·등록, 파일이나 채팅에 적지 말 것). 새 영상 먼저, 남는 자리를 채널 골고루 무작위 옛날 영상으로. 목록은 data/backlog.json에 두고 25일마다 새로 받음(유튜브 약관: 30일). 실제 API로는 키 등록 뒤 첫 수집에서 확인 필요 → index.json의 health `youtube:옛날 영상`
 - 남은 일: 아이폰·아이패드 Safari → 공유 → 홈 화면에 추가 (존이 직접)
 
 ## 나중에 만들 것 (트리거가 오면)

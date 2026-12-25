@@ -30,7 +30,7 @@ data/state.json         이미 보여준 항목, 공부 카드 노출 횟수
 | studyOn | false | 공부 카드 켜기/끄기 (지금은 방학이라 끔) |
 | studyEvery | 6 | 켰을 때 6장마다 1장은 공부 칸 |
 | studyRepeat | 3 | 같은 공부 카드를 최대 몇 번 연달아 보여줄지 (2~3번 뒤 다음 카드) |
-| videoTarget | 10 | 배치당 영상 목표 수 (모자라면 뉴스로 채움) |
+| videoTarget | 10 | 배치당 영상 목표 수 (모자라면 옛날 영상, 그래도 모자라면 뉴스로 채움) |
 | videoMaxShare | 0.334 | 영상은 배치의 1/3까지만 (뉴스가 모자라도 넘지 않음) |
 | perChannelCap | 4 | 한 채널 영상은 배치당 4개까지 |
 | perOutletCap | 2 | 같은 언론사(계열사 포함)는 배치당 2개까지 |
@@ -47,6 +47,10 @@ data/state.json         이미 보여준 항목, 공부 카드 노출 횟수
 ```json
 { "name": "채널 이름", "channelId": "UC...", "lang": "ko" }
 ```
+
+## 옛날 영상
+
+저장소 Settings → Secrets and variables → Actions에 `YOUTUBE_API_KEY`를 넣으면 켜져. 채널의 전체 영상 목록을 받아 두고, 새 영상이 모자란 자리를 채워. 채널에 `"backlog": false`를 적으면 그 채널의 옛날 영상은 안 써.
 
 ## 공부 카드
 
