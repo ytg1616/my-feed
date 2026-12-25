@@ -3,7 +3,7 @@
 export const photoUrl = (search) => `https://images-api.nasa.gov/search?q=${encodeURIComponent(search)}&media_type=image&page_size=60`;
 
 // 그림·포스터·행사 사진·저작권 표시가 있는 사진은 뺀다
-const SKIP_TITLE = /artist|concept|illustrat|infographic|poster|logo|diagram|chart|graphic|animation|briefing|conference|visit|award|team|crew portrait|model of|coloring/i;
+const SKIP_TITLE = /artist|concept|illustrat|infographic|poster|logo|diagram|chart|graphic|animation|briefing|conference|visit|award|team|crew portrait|model of|coloring|prepar|training|rehears/i;
 const SKIP_DESC = /©|copyright|all rights reserved/i;
 
 export function parsePhotos(body, topic) {
