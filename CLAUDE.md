@@ -1,13 +1,15 @@
 # my feed — 이어서 작업할 때 읽을 것
 
-존(John)이 혼자 보는 아이폰·아이패드용 피드. 뉴스·과학 유튜브(학기 중엔 공부 카드도)를 섞어 한 배치에 최대 30장, 다 보면 "오늘은 여기까지". GitHub Actions가 6시간마다 수집 → GitHub Pages로 배포 (서버 없음).
+존(John)이 혼자 보는 아이폰·아이패드용 피드. 뉴스·과학 유튜브·상식 카드(학기 중엔 공부 카드)를 섞어 한 배치에 최대 30장, 다 보면 "오늘은 여기까지". GitHub Actions가 6시간마다 수집 → GitHub Pages로 배포 (서버 없음).
 
 ## 존이 정한 것
 - 테마: 검정·회색·초록(스타벅스 계열) + 쿠르츠게작트풍 평평한 일러스트. 기본은 이것, 머리글 버튼으로 우주 테마(남색·청록, kurz-style-kit의 cosmos)로 바꿀 수 있음
 - 관심 주제: 과학·기술, 국내외 시사, 힙합·문화, 게임. 뉴스는 정치 중립(사설·칼럼 제외, 언론사 분산, 정치 상한)
 - 영상: 쿠르츠게작트 영어·한국어, 취미는 과학(EBS 채널 전체가 아니라 프로그램 재생목록) + minutephysics, TED-Ed, 안될과학(2026-12-10 추가)
 - 영상 비율(2026-12-25): **한 배치의 1/3 이하** (`videoTarget` 10, `videoMaxShare` 0.334). 상식 늘리기가 목적이라 꼭 최근 영상일 필요 없음
-- 공부 카드(2026-12-25): 방학이라 **꺼둠** (`studyOn: false`). 학기가 시작되면 true로. 켜면: 6장마다 1칸, **같은 카드를 2~3번 연달아 보여준 뒤 다음 카드로** (`studyRepeat`). 해부학 자료는 존이 줄 예정 — 지금 study.json은 예시
+- 카드 칸(2026-12-25): `cardSlot`으로 고름. 지금은 방학이라 `"trivia"`(상식 카드 + NASA 우주 사진, 7장마다 1칸). 학기가 시작되면 `"study"`(공부 카드), 없애려면 `"off"`. 공부 카드 규칙: 6장마다 1칸, **같은 카드를 2~3번 연달아 보여준 뒤 다음 카드로** (`studyRepeat`). 해부학 자료는 존이 줄 예정 — 지금 study.json은 예시
+- 뉴스(2026-12-25): 큰 그림 없이 3개씩 한 카드에 묶어 제목 위주로(`newsBundle`). 홍보성 게임 소식·과학의 주식 기사·협회 소식은 거르고(`topicBlock`, 살릴 말은 `topicAllow`), 최근 72시간 판과 거의 같은 기사는 안 넣음(`repeatHours`). 힙합 비중을 늘림
+- 지난 피드에 "안 본 개수"를 띄우지 않음 — 밀린 숙제처럼 보여서. 다시 열면 보던 자리에서 이어 봄
 - 작업 방식: 시작 전에 단계 계획을 보여주고 확인받기
 
 ## 명령
@@ -24,10 +26,10 @@
 - 줄바꿈은 LF 고정(.gitattributes) — Windows(존)와 Actions 봇이 같이 커밋하기 때문
 
 ## 구조
-- config/sources.json — 주제·피드·채널·플러그인·규칙 숫자 / config/study.json — 공부 카드
+- config/sources.json — 주제·피드·채널·플러그인·규칙 숫자 / config/study.json — 공부 카드 / config/trivia.json — 상식 카드·우주 사진 설명 (**글은 Claude 초안**, 화면에도 "글 Claude"로 표시)
 - collector/sources/ — 소스 어댑터(gnews, youtube, jsonfeed). 새 소스 종류 = 파일 하나 + index.mjs 한 줄
 - collector/lib.mjs — 파싱·거르기·고르기·섞기 (순수 함수) / collect.mjs — 네트워크·상태·배치 저장
-- collector/backlog.mjs — 옛날 영상 창고(YouTube Data API)
+- collector/backlog.mjs — 옛날 영상 창고(YouTube Data API) / collector/photos.mjs — NASA 이미지 라이브러리에서 우주 사진 고르기(키 없음)
 - site/index.html — 화면. `RENDERERS`에 없는 카드 종류는 범용 카드로 그림 / sw.js — 오프라인 캐시
 - docs/CARDS.md — 카드 계약, 다른 프로그램을 플러그인(JSON Feed)으로 꽂는 방법
 - data/state.json — 본 항목·공부 횟수 / site/data/index.json — 배치 목록 + 소스별 health

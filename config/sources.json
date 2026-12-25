@@ -1,13 +1,16 @@
 {
   "batchSize": 30,
-  "studyOn": false,
+  "cardSlot": "trivia",
+  "triviaEvery": 7,
   "studyEvery": 6,
   "studyRepeat": 3,
+  "newsBundle": 3,
   "videoTarget": 10,
   "videoMaxShare": 0.334,
   "perChannelCap": 4,
   "minNewItems": 8,
   "newsMaxAgeHours": 48,
+  "repeatHours": 72,
   "perOutletCap": 2,
   "politicsCap": 3,
   "updateEveryHours": 6,
@@ -39,6 +42,9 @@
       "feeds": [
         "gnews:search:힙합",
         "gnews:search:힙합 앨범",
+        "gnews:search:래퍼 신곡",
+        "gnews:search:힙합 공연",
+        "gnews:search:인디 음악",
         "gnews:search:미술관 전시"
       ]
     },
@@ -47,8 +53,11 @@
       "label": "게임",
       "feeds": [
         "gnews:search:ARC Raiders",
-        "gnews:search:게임 신작",
-        "gnews:search:게임 업데이트"
+        "gnews:search:아크 레이더스",
+        "gnews:search:스팀 게임",
+        "gnews:search:인디게임",
+        "gnews:search:게임 리뷰",
+        "gnews:search:게임 신작"
       ]
     }
   ],
@@ -106,6 +115,12 @@
     "[인사]", "[부고]", "[포토]", "포토]", "[사진]", "[게시판]", "[알림]", "[특징주]", "[보도자료]",
     "[모닝 리포트]", "[오늘의 운세]", "[주간 모바일 순위]", "[숏폼뉴스]"
   ],
+  "topicBlock": {
+    "science": "주가|시총|코스피|코스닥|증시|투자자|투자 유치|매출|영업이익|실적|관련주|목표가|주식|삼전|닉스|수주|공모주|펀드|상장|할인|특가|협약|MOU|논문상|우수상|박람회|채용",
+    "game": "업데이트|이벤트|사전 ?등록|사전 ?예약|페스티벌|쿠폰|프로모션|컬래버|콜라보|기념|예고|주가|시총|상장|매출|영업이익|실적|투자|차익실현|수익화|체질개선|사회공헌|특허|창업|채용|협약|MOU|게임소식|PC방|피씨방|퍼블리싱|신임 대표|가이드|공략",
+    "culture": "문화대상|힙합문화협회|스트릿힙합협회|위촉|시상자|대외협력|위원장|협약|MOU|바디로션|화장품|할인|주가|코트 위|도서관|(초등|중|고등)학교|캘린더|도립|기증|모집|공모|협찬|기부|개막식|전시관"
+  },
+  "topicAllow": { "game": "ARC ?Raiders|아크 ?레이더스" },
   "blockSourceHosts": [
     "vietnam.vn", "news.cn", "people.com.cn", "indexbox.io", "techflowpost.com", "blockchain.news",
     "brunch.co.kr", "investing.com", "korea.kr", "go.kr", "wegive.co.kr", "dcinside.com",

@@ -12,9 +12,9 @@ my feed의 배치(`site/data/batches/*.json`)에 들어가는 카드의 모양, 
 
 | 필드 | 뜻 |
 |---|---|
-| `id` | 전역에서 유일. 뉴스 `n-`, 영상 `v-`, 공부 `s-`, 플러그인 `p-<소스id>-` 로 시작 |
-| `type` | **어떻게 그리나.** `news` · `video` · `study` 는 전용 카드, 그 밖(`note`, `deadline` 등)은 범용 카드 |
-| `lane` | **어느 칸에 들어가나.** `news` · `video` · `study` 중 하나. 6번째 칸마다 `study` |
+| `id` | 전역에서 유일. 뉴스 `n-`, 영상 `v-`, 공부 `s-`, 상식·사진 `t-`, 플러그인 `p-<소스id>-` 로 시작 |
+| `type` | **어떻게 그리나.** `news` · `video` · `study` · `trivia` · `photo` 는 전용 카드(이어진 `news`는 한 카드로 묶임), 그 밖(`note`, `deadline` 등)은 범용 카드 |
+| `lane` | **어느 칸에 들어가나.** `news` · `video` · `study` 중 하나. `study` 칸에는 설정(`cardSlot`)에 따라 공부 카드나 상식·사진이 들어감 |
 | `title` | 제목 |
 | `url` | 눌렀을 때 열 주소. `http(s)://` 만 허용 (다른 건 빈 문자열이 됨) |
 | `publishedAt` | ISO 날짜 |
@@ -24,6 +24,8 @@ my feed의 배치(`site/data/batches/*.json`)에 들어가는 카드의 모양, 
 종류별 추가 필드
 - news: `topic`, `topicLabel`, `political`
 - video: `videoId`, `channel`, `channelLang`, `group`, `thumb`, `isShort` (`true`/`false`/`null`=모름)
+- trivia: `cardId`, `cat`, `title`(질문), `answer`, `summary`(설명)
+- photo: `cardId`, `image`, `thumb`(예비), `summary`, `credit`
 - study: `cardId`(반복 횟수를 세는 기준), `deck`, `term`, `sub`, `hint`, `back[]`
 
 필드 이름을 바꾸면 아이폰에 저장해 둔 옛 카드가 깨질 수 있다. 바꿀 일이 생기면 배치의 `v`를 올리고 화면에서 둘 다 읽게 한다.

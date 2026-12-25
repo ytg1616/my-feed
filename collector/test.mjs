@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { similar, isOpinion, isNoise, parseJsonFeed, outletKey, pickVideos, videoLimit, studyGroups } from './lib.mjs';
+import { similar, isOpinion, isNoise, isOffTopic, mix, pickTrivia, parseJsonFeed, outletKey, pickVideos, videoLimit, studyGroups } from './lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T = mkdtempSync(path.join(tmpdir(), 'feedtest-'));
@@ -35,8 +35,8 @@ cfg.plugins = [
   { id: 'escape', type: 'jsonfeed', path: '../outside.json' },
   { id: 'weird', type: 'nope' },
 ];
-const liveStudyOn = cfg.studyOn; // 실제 설정값. 아래 1)~14)는 공부 칸을 켠 상태로 검사하고, 16)에서 끈 상태를 검사
-cfg.studyOn = true;
+const liveSlot = cfg.cardSlot; // 실제 설정값. 아래 1)~14)는 공부 칸(study)으로 검사하고, 16)~18)에서 없음(off)·상식(trivia)을 검사
+cfg.cardSlot = 'study';
 writeFileSync(cfgPath, JSON.stringify(cfg));
 // state.json이 BOM으로 시작해도 죽지 않아야 함 (PowerShell로 저장한 경우)
 mkdirSync(path.join(T, 'data'));
@@ -54,9 +54,11 @@ assert.ok(batches.length >= 1, '배치가 하나 이상');
 const first = batches.find((b) => b.id === index.batches.at(-1).id);
 const all = batches.flatMap((b) => b.items);
 
-// 1) 30개 이하, 6번째마다 공부 칸(lane study)
+// 1) 30개 이하, 6장 중 1장은 공부 칸(lane study)이고 서로 붙어 있지 않음. 뉴스는 최대 newsBundle개씩 묶임
 assert.ok(first.items.length <= 30);
-first.items.forEach((x, i) => assert.equal(x.lane === 'study', (i + 1) % 6 === 0, `${i + 1}번째 칸 공부 칸 규칙`));
+assert.equal(first.items.filter((x) => x.lane === 'study').length, Math.floor(first.items.length / 6), '공부 칸 개수');
+first.items.forEach((x, i) => assert.ok(!(x.lane === 'study' && first.items[i + 1]?.lane === 'study'), '공부 칸이 붙지 않음'));
+for (const b of batches) { let run = 0; for (const x of b.items) { run = x.type === 'news' ? run + 1 : 0; assert.ok(run <= cfg.newsBundle, '뉴스 묶음 크기'); } }
 assert.equal(first.v, 1, '배치에 계약 버전');
 // 2) 사설·잡음·오래된 기사 없음
 for (const x of all.filter((x) => x.type === 'news')) {
@@ -189,7 +191,7 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   assert.equal(videoLimit(5, 0), Infinity, '비율 설정이 없으면 상한 없음');
   // 공부를 끄고 처음부터 다시 수집
   rmSync(path.join(T, 'site/data'), { recursive: true, force: true }); rmSync(path.join(T, 'data'), { recursive: true, force: true });
-  writeFileSync(cfgPath, JSON.stringify({ ...cfg, studyOn: false }));
+  writeFileSync(cfgPath, JSON.stringify({ ...cfg, cardSlot: 'off' }));
   run(NOW1);
   const [f] = readdirSync(path.join(T, 'site/data/batches'));
   const off = JSON.parse(readFileSync(path.join(T, 'site/data/batches', f), 'utf8'));
@@ -198,7 +200,7 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   assert.ok(off.items.some((x) => x.type === 'deadline'), '공부 칸이 없어도 마감 카드는 나옴');
   assert.ok(off.items.some((x) => x.type === 'video') && share(off) <= 1 / 3 + 1e-9, '영상 1/3 이하 (공부 끔) ' + share(off));
   assert.equal(JSON.parse(readFileSync(path.join(T, 'data/state.json'), 'utf8')).study['anat-deltoid'], undefined, '끈 동안 공부 기록은 안 바뀜');
-  console.log('공부 끔:', off.items.map((x) => x.type[0]).join(''), `영상 ${(share(off) * 100).toFixed(0)}%`, '| 실제 설정 studyOn =', liveStudyOn);
+  console.log('공부 끔:', off.items.map((x) => x.type[0]).join(''), `영상 ${(share(off) * 100).toFixed(0)}%`, '| 실제 설정 cardSlot =', liveSlot);
 }
 // 17) 옛날 영상: 키가 있으면 창고에서 채널 골고루 채우고, 못 보는 영상은 빼고, 반복하지 않는다. 키는 어디에도 안 남는다.
 {
@@ -214,7 +216,8 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
     map[listUrl(playlistOf(c))] = `api-${ci}-1.json`; map[listUrl(playlistOf(c), 'P2')] = `api-${ci}-2.json`;
   });
   writeFileSync(mapF, JSON.stringify(map));
-  writeFileSync(cfgPath, JSON.stringify({ ...cfg, studyOn: false }));
+  // 가짜 기사가 몇 개 안 되니 반복 기사 거르기는 여기서 끈다 (18에서 따로 검사)
+  writeFileSync(cfgPath, JSON.stringify({ ...cfg, cardSlot: 'off', repeatHours: 0, perOutletCap: 6 }));
   const load = () => readdirSync(path.join(T, 'site/data/batches')).map((f) => JSON.parse(readFileSync(path.join(T, 'site/data/batches', f), 'utf8')));
   const vids = (b) => b.items.filter((x) => x.type === 'video');
   // 재생 확인 API가 실패해도 배치는 만들어지고 실패만 기록된다
@@ -238,6 +241,53 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   let sent; const deadSet = await findDead([{ videoId: 'a' }, { videoId: 'b' }, { videoId: 'c' }], { key: KEY, fetchText: async (u, o) => { sent = { u, o }; return { status: 200, body: JSON.stringify({ items: [{ id: 'a', status: { privacyStatus: 'public', embeddable: true } }, { id: 'b', status: { privacyStatus: 'public', embeddable: false } }] }) }; } });
   assert.deepEqual([...deadSet].sort(), ['b', 'c']); assert.equal(sent.u, checkUrl(['a', 'b', 'c'])); assert.ok(!sent.u.includes(KEY) && sent.o.headers['x-goog-api-key'] === KEY, '키는 헤더로만');
   console.log('옛날 영상:', bs.map((b) => vids(b).map((v) => (v.id.startsWith('v-old') ? 'o' : 'v')).join('')).join(' / '));
+}
+// 18) 상식 카드와 우주 사진, 주제 거르기, 반복 기사
+{
+  const { photoUrl, parsePhotos } = await import(pathToFileURL(path.join(ROOT, 'collector/photos.mjs')).href);
+  const triv = JSON.parse(readFileSync(path.join(T, 'config/trivia.json'), 'utf8'));
+  for (const c of triv.cards) for (const k of ['id', 'cat', 'q', 'a', 'text', 'wiki']) assert.ok(c[k], `상식 카드 ${c.id}에 ${k}`);
+  assert.equal(new Set(triv.cards.map((c) => c.id)).size, triv.cards.length, '상식 id 중복 없음');
+  for (const p of triv.photos) new RegExp(p.match, 'i');
+  const FX = path.join(T, 'collector/fixtures'), mapF = path.join(FX, 'map.json'), map = JSON.parse(readFileSync(mapF, 'utf8'));
+  const item = (id, title, description = 'Image credit: NASA/ESA') => ({ data: [{ nasa_id: id, title, description }], links: [{ href: `https://images-assets.nasa.gov/image/${id}/${id}~thumb.jpg` }] });
+  triv.photos.forEach((p, i) => { // 짝수 주제만 사진이 나오게, 섞인 나쁜 결과는 걸러져야 함
+    const good = { 'saturn': 'Saturn and its rings', 'io': 'Volcano on Io', 'pillars': 'The Pillars of Creation', 'saturn-ring': '' }[p.id] || p.match.replace(/\\b|\.\*/g, ' ').split('|')[0];
+    writeFileSync(path.join(FX, `nasa-${i}.json`), JSON.stringify({ collection: { items: [item('X1', 'Unrelated press briefing'), item('X2', good + ' artist concept'), item('X3', good, '© Someone, all rights reserved'), ...(i % 2 ? [] : [item('OK' + i, good)])] } }));
+    map[photoUrl(p.search)] = `nasa-${i}.json`;
+    if (i % 2 === 0) assert.deepEqual(parsePhotos(readFileSync(path.join(FX, `nasa-${i}.json`), 'utf8'), p).map((x) => x.nasaId), ['OK' + i], 'NASA 사진 거르기 ' + p.id);
+  });
+  writeFileSync(mapF, JSON.stringify(map));
+  for (const d of ['site/data', 'data']) rmSync(path.join(T, d), { recursive: true, force: true });
+  writeFileSync(cfgPath, JSON.stringify({ ...cfg, cardSlot: 'trivia', plugins: [] }));
+  run(NOW1); run('2026-12-08T12:00:00Z');
+  const bs = readdirSync(path.join(T, 'site/data/batches')).sort().map((f) => JSON.parse(readFileSync(path.join(T, 'site/data/batches', f), 'utf8')));
+  const quiz = bs.flatMap((b) => b.items.filter((x) => x.type === 'trivia')), photos = bs.flatMap((b) => b.items.filter((x) => x.type === 'photo'));
+  for (const b of bs) {
+    assert.equal(b.items.filter((x) => x.lane === 'study').length, Math.floor(b.items.length / cfg.triviaEvery), '상식 칸 개수');
+    assert.ok(!b.items.some((x) => x.type === 'study'), '공부 카드는 안 나옴');
+    assert.ok(b.items.filter((x) => x.type === 'video').length / b.items.length <= 1 / 3 + 1e-9, '영상 1/3 이하 (상식 켬)');
+    assert.ok(b.items.filter((x) => x.type === 'photo').length <= 1, '사진은 한 판에 1장까지');
+  }
+  assert.equal(new Set(quiz.map((x) => x.cardId)).size, quiz.length, '다 돌기 전엔 상식이 반복되지 않음');
+  assert.ok(quiz.every((x) => x.title && x.answer && x.summary && x.url.startsWith('https://ko.wikipedia.org/')));
+  assert.ok(photos.every((x) => x.image.endsWith('~medium.jpg') && x.url.includes('OK') && x.summary));
+  // 판이 바뀌어도 거의 같은 기사는 다시 안 나옴
+  const [t1, t2] = bs.map((b) => b.items.filter((x) => x.type === 'news').map((x) => x.title));
+  for (const b of t2 || []) assert.ok(!t1.some((a) => similar(a, b)), '앞 판과 같은 기사: ' + b);
+  // 분야가 겹치지 않게
+  const three = pickTrivia(triv.cards, {}, 3); assert.equal(new Set(three.map((c) => c.cat)).size, 3, '한 판의 상식은 서로 다른 분야');
+  // 주제 거르기: 빠져야 할 것과 남아야 할 것
+  const off = (topic, title) => isOffTopic({ topic, title }, cfg);
+  assert.ok(off('science', "삼전닉스 주춤할 때 현대차그룹 달렸다…한 달 새 시총 56조 '쑥'") && off('game', "넷마블, '일곱 개의 대죄: Origin' 업데이트 예고") && off('culture', "김소린, '한류힙합문화대상' 우수 아티스트상 수상") && off('culture', "[코트 위 힙합] '38 Flexing' 이관희"));
+  assert.ok(!off('science', 'ESA, NASA 의존 끊고 2036년 독자 유인 우주선 띄운다…1억 유로 선행 투자 결정') && !off('game', 'ARC Raiders 2.9.0 업데이트 총정리') && !off('game', "뱀서 개발사 신작 '뱀파이어 파티' 스팀서 깜짝 무료 출시") && !off('culture', '평론가 14인이 뽑은 올해 최고의 앨범과 노래는?') && !off('current', '이벤트 예고'));
+  // 섞기: 개수 보존, 뉴스 묶음, 극단적인 비율
+  const N = (n, t) => Array.from({ length: n }, (_, i) => ({ id: t + i, type: t }));
+  for (const [n, v, s] of [[16, 10, 4], [20, 10, 0], [27, 0, 3], [5, 2, 1], [30, 0, 0], [3, 10, 4], [0, 4, 1]]) {
+    const m = mix({ news: N(n, 'news'), videos: N(v, 'video'), study: N(s, 'study'), batchSize: 30, bundle: 3 });
+    assert.equal(new Set(m.map((x) => x.id)).size, Math.min(30, n + v + s), `섞기 개수 ${n}/${v}/${s}`);
+  }
+  console.log('상식:', bs.map((b) => b.items.map((x) => ({ news: 'n', video: 'v', trivia: 'T', photo: 'P' })[x.type]).join('')).join(' / '));
 }
 console.log('순서:', first.items.map((x) => x.type[0]).join(''));
 console.log('언론사별:', JSON.stringify(per), '정치:', pol, '채널별:', JSON.stringify(perCh), '배치 수:', batches.length);

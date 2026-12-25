@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { pickNews, pickVideos, videoLimit, pickStudy, studyGroups, repeatStudy, mix, sha } from './lib.mjs';
+import { pickNews, pickVideos, videoLimit, pickStudy, studyGroups, repeatStudy, pickTrivia, leastShown, mix, sha } from './lib.mjs';
 import { ADAPTERS } from './sources/index.mjs';
+import { pickPhoto } from './photos.mjs';
 import { refreshBacklog, backlogCards, pickBacklog, findDead } from './backlog.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -92,6 +93,7 @@ const slim = (x) => { const o = { ...x }; for (const k of STRIP) delete o[k]; re
 async function main() {
   const cfg = await readJson(P('config/sources.json'));
   const study = await readJson(P('config/study.json'), { cards: [] });
+  const trivia = await readJson(P('config/trivia.json'), { cards: [], photos: [] });
   const state = await readJson(P('data/state.json'), { shown: {}, study: {}, channelIds: {}, shorts: {} });
   for (const k of ['shown', 'study', 'channelIds', 'shorts']) state[k] ||= {};
   const index = await readJson(P('site/data/index.json'), { batches: [] });
@@ -136,8 +138,10 @@ async function main() {
   log(`소스 ${okCount}/${sources.length}개 성공 · 새 뉴스 ${news.length} · 새 영상 ${videos.length} · 플러그인 ${plugin.news.length + plugin.video.length + plugin.study.length}`);
 
   // 3) 고르기
-  // studyOn이 false면 공부 칸을 없앤다 (방학 등). 공부 칸으로 오던 플러그인 카드(마감 등)는 뉴스 갈래로 옮겨 잃지 않게 한다.
-  const studyEvery = cfg.studyOn === false ? 0 : cfg.studyEvery;
+  // 카드 칸(cardSlot): 'trivia' 상식·우주 사진 / 'study' 공부 카드 / 'off' 없음.
+  // 없을 때는 이 칸으로 오던 플러그인 카드(마감 등)를 뉴스 갈래로 옮겨 잃지 않게 한다.
+  const slot = cfg.cardSlot || 'off';
+  const studyEvery = slot === 'study' ? cfg.studyEvery : slot === 'trivia' ? cfg.triviaEvery : 0;
   if (!studyEvery) plugin.news.push(...plugin.study.splice(0));
   const contentSlots = cfg.batchSize - (studyEvery ? Math.floor(cfg.batchSize / studyEvery) : 0);
   const studySlots = (n) => (studyEvery ? Math.floor((n + Math.floor(n / (studyEvery - 1))) / studyEvery) : 0);
@@ -163,7 +167,13 @@ async function main() {
   pickedVideos.push(...old);
   for (const v of old) if (v.group) groupChannel.set(v.group, v.channel);
 
-  const pickedNews = [...plugin.news, ...pickNews(news, cfg, Math.max(0, contentSlots - pickedVideos.length - plugin.news.length), NOW)];
+  // 최근 며칠 배치에 나온 제목 (거의 같은 기사가 판을 바꿔 가며 다시 나오지 않게)
+  const recent = [];
+  for (const b of index.batches || []) {
+    if (NOW - new Date(b.createdAt) > (cfg.repeatHours || 0) * 3600e3) break; // 최신순
+    for (const x of (await readJson(P('site/data/batches', b.id + '.json'), { items: [] })).items) if (x.type === 'news') recent.push(x.title);
+  }
+  const pickedNews = [...plugin.news, ...pickNews(news, cfg, Math.max(0, contentSlots - pickedVideos.length - plugin.news.length), NOW, recent)];
   // 뉴스가 부족해서 남는 칸은 영상으로 더 채운다 (채널 상한은 풀고, 쿠르츠 영/한 규칙은 유지)
   const room = contentSlots - pickedVideos.length - pickedNews.length;
   const extraVideos = room > 0 ? pickVideos(videos.filter((v) => !pickedVideos.includes(v)), room, { groupChannel }) : [];
@@ -188,9 +198,18 @@ async function main() {
   const studyCount = studySlots(fresh);
   // 한 번만 나오는 플러그인 카드(마감 등)가 먼저, 남은 공부 칸은 같은 카드를 studyRepeat번씩 연달아
   const oneShots = plugin.study.slice(0, studyCount);
-  const groups = studyGroups(studyCount - oneShots.length, cfg.studyRepeat || 1);
-  const pickedStudy = [...oneShots, ...repeatStudy(pickStudy(studyPool, state.study, groups.length), groups)];
-  const items = mix({ news: pickedNews, videos: allVideos, study: pickedStudy, studyEvery, batchSize: cfg.batchSize }).map(slim);
+  const left = studyCount - oneShots.length;
+  let pickedStudy = oneShots;
+  if (slot === 'trivia' && left > 0) { // 한 배치에 우주 사진 1장, 나머지는 상식
+    const photo = await pickPhoto(trivia.photos || [], state.study, { fetchText, order: (l, s) => leastShown(l, s), random: Math.random, log });
+    const quiz = pickTrivia(trivia.cards || [], state.study, left - (photo ? 1 : 0));
+    if (photo) quiz.splice(Math.floor(quiz.length / 2), 0, photo);
+    pickedStudy = [...oneShots, ...quiz];
+  } else if (left > 0) {
+    const groups = studyGroups(left, cfg.studyRepeat || 1);
+    pickedStudy = [...oneShots, ...repeatStudy(pickStudy(studyPool, state.study, groups.length), groups)];
+  }
+  const items = mix({ news: pickedNews, videos: allVideos, study: pickedStudy, batchSize: cfg.batchSize, bundle: cfg.newsBundle || 1 }).map(slim);
 
   // 4) 저장
   const createdAt = new Date(NOW).toISOString();
@@ -199,7 +218,7 @@ async function main() {
 
   const studied = new Set(); // 한 배치에서 여러 번 나와도 1번으로 센다
   for (const x of items) {
-    if (x.type === 'study' && x.lane === 'study' && x.cardId) { // 공부 칸의 공부 카드만 반복 순환, 나머지는 한 번만
+    if (x.lane === 'study' && x.cardId) { // 공부·상식·사진 카드는 돌아가며 다시 나오고(횟수만 센다), 나머지는 한 번만
       if (studied.has(x.cardId)) continue;
       studied.add(x.cardId);
       const s = state.study[x.cardId] || { n: 0, last: 0 };
@@ -210,7 +229,7 @@ async function main() {
   for (const [k, v] of Object.entries(state.shown)) if (k.startsWith('n-') && NOW - new Date(v) > 14 * 864e5) delete state.shown[k];
 
   const counts = {};
-  for (const x of items) { const k = x.lane || x.type; counts[k] = (counts[k] || 0) + 1; }
+  for (const x of items) { const k = x.type === 'trivia' || x.type === 'photo' ? 'trivia' : x.lane || x.type; counts[k] = (counts[k] || 0) + 1; }
   index.batches = [{ id, createdAt, count: items.length, counts }, ...(index.batches || []).filter((b) => b.id !== id)];
   index.updatedAt = createdAt;
   await writeJson(P('site/data/index.json'), index);

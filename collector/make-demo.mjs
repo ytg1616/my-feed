@@ -49,8 +49,8 @@ const videos = [
 ];
 
 await mkdir(path.join(OUT, 'batches'), { recursive: true });
-const b1items = mix({ news, videos, study: pickStudy(study, {}, 5), studyEvery: 6, batchSize: 30 });
-const b2items = mix({ news: news.slice(0, 8).map((x) => ({ ...x, id: x.id + 'b', publishedAt: hrs(8) })), videos: videos.slice(0, 2).map((x) => ({ ...x, id: x.id + 'b' })), study: pickStudy(study, {}, 2).reverse(), studyEvery: 6, batchSize: 30 });
+const b1items = mix({ news, videos, study: pickStudy(study, {}, 5), batchSize: 30, bundle: 3 });
+const b2items = mix({ news: news.slice(0, 8).map((x) => ({ ...x, id: x.id + 'b', publishedAt: hrs(8) })), videos: videos.slice(0, 2).map((x) => ({ ...x, id: x.id + 'b' })), study: pickStudy(study, {}, 2).reverse(), batchSize: 30, bundle: 3 });
 const b1 = { id: 'demo-latest', createdAt: hrs(0.4), items: b1items };
 const b2 = { id: 'demo-earlier', createdAt: hrs(6.4), items: b2items };
 const cnt = (it) => it.reduce((c, x) => (c[x.type]++, c), { news: 0, video: 0, study: 0 });

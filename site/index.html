@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>my feed</title>
-<meta name="claude:search" content="A personal Instagram-style feed app for iPhone and iPad that mixes news headlines and science YouTube videos, with optional flip-able study flashcards, in one dark green and charcoal stream. It shows at most 30 cards per batch and ends with a calm night-sky screen, with tabs for past feeds and saved cards. Flat, rounded space illustrations decorate each card.">
+<meta name="claude:search" content="A personal Instagram-style feed app for iPhone and iPad that mixes compact news headlines, science YouTube videos, flip-able trivia cards and NASA space photos in one dark green and charcoal stream. It shows at most 30 cards per batch and ends with a calm night-sky screen, with tabs for past feeds and saved cards. Flat, rounded space illustrations decorate each card.">
 <meta name="theme-color" content="#0e0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -89,6 +89,34 @@ a{color:inherit;text-decoration:none}
 .act svg{width:22px;height:22px}
 .open{margin-left:auto;font-size:13px;font-weight:600;color:var(--bright);padding:8px 10px}
 
+/* 뉴스 묶음: 제목 위주로 작게, 여러 개를 한 카드에 */
+.news{padding:4px 0}
+.nrow{display:flex;align-items:flex-start;gap:4px;padding:0 6px 0 0}
+.nrow+.nrow{border-top:1px solid var(--line)}
+.nrow>a,.nrow>div{flex:1;min-width:0;display:flex;gap:13px;padding:14px 0 14px 14px}
+.nrow>a:active{background:var(--s2)}
+.nth{width:46px;height:46px;border-radius:13px;overflow:hidden;flex:none}
+.nth svg{display:block;width:100%;height:100%}
+.ntx{min-width:0;flex:1}
+.ntx i{display:block;font-style:normal;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ntx b{display:block;font-size:15px;font-weight:600;line-height:1.45;letter-spacing:-.01em;margin-top:2px;color:var(--text);word-break:keep-all;overflow-wrap:anywhere}
+.nrow .act{margin-top:12px}
+[data-i]{scroll-margin-top:calc(74px + var(--top))}
+
+/* 상식 카드 */
+.trivia .face{padding:18px 18px 16px;display:flex;flex-direction:column;min-height:236px}
+.trivia .q{font-size:23px;font-weight:800;line-height:1.35;letter-spacing:-.02em;margin:14px 0 0;color:#fff;word-break:keep-all;max-width:92%;position:relative}
+.trivia .face:not(.backside) .q{padding-bottom:70px}
+.trivia .foot{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:var(--study-tap);position:relative}
+.trivia .foot a{margin-left:auto;color:var(--study-deck);font-weight:600;padding:8px 0}
+.trivia .qs{font-size:13px;line-height:1.45;margin:10px 0 0;color:var(--study-hint);word-break:keep-all}
+.trivia .ans{font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.02em;margin:4px 0 8px;color:#fff;word-break:keep-all}
+.trivia .why{font-size:15px;line-height:1.6;margin:0 0 12px;color:var(--study-li);word-break:keep-all}
+.trivia .deckrow{display:flex;align-items:center;justify-content:space-between;min-height:28px}
+.trivia .act{margin:-8px -8px -8px 0;color:var(--study-deck)}
+.emb{position:absolute;right:-8px;bottom:-14px;width:136px;height:136px;pointer-events:none}
+.credit{font-size:12px;color:var(--dim);margin:8px 0 0}
+
 /* 공부 카드 */
 .study{background:var(--house);border-color:var(--study-line);cursor:pointer;perspective:900px}
 .flip{display:grid;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
@@ -133,7 +161,6 @@ a{color:inherit;text-decoration:none}
 .tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--dim);font-size:11px;font-weight:600;position:relative}
 .tab svg{width:24px;height:24px}
 .tab.on{color:var(--bright)}
-.tab .n{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bright);color:#062;font-size:10px;line-height:16px;padding:0 4px;color:var(--onbright)}
 .toast{position:fixed;left:50%;top:calc(64px + var(--top));transform:translate(-50%,-20px);opacity:0;transition:.35s;z-index:30;background:var(--green);color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:99px;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
 
@@ -155,7 +182,10 @@ a{color:inherit;text-decoration:none}
   .play span{width:78px;height:78px}
   .body{padding:18px 24px 6px}.title{font-size:21px}.summary{font-size:16px}
   .acts{padding:8px 14px 12px}.act{width:46px;height:46px}.act svg{width:26px;height:26px}.open{font-size:16px;padding:10px 12px}
-  .face{padding:26px 28px}.term{font-size:38px}.latin,.hint,.study li{font-size:17px}.deck,.tap{font-size:14px}
+  .nrow>a,.nrow>div{padding:18px 0 18px 20px;gap:18px}.nth{width:60px;height:60px;border-radius:16px}.ntx i{font-size:14px}.ntx b{font-size:19px}.nrow .act{margin-top:16px}
+  .trivia .face{padding:26px 28px 22px;min-height:290px}.trivia .q{font-size:30px}.trivia .qs{font-size:16px}.trivia .ans{font-size:27px}.trivia .why{font-size:18px}.trivia .foot{font-size:15px}.emb{width:180px;height:180px}.credit{font-size:14px}
+  [data-i]{scroll-margin-top:calc(92px + var(--top))}
+  .study .face{padding:26px 28px}.term{font-size:38px}.latin,.hint,.study li{font-size:17px}.deck,.tap{font-size:14px}
   .end h3{font-size:28px}.end p{font-size:16px}.btn{font-size:16px;height:50px;padding:0 26px}
   .row{padding:20px}.row b{font-size:18px}.row i{font-size:14px}
   .tab{font-size:13px}.tab svg{width:28px;height:28px}
@@ -176,7 +206,7 @@ a{color:inherit;text-decoration:none}
 </div>
 <nav class="tabs"><div>
   <button class="tab on" data-tab="feed"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5L12 5l8 6.5V19a1 1 0 0 1-1 1h-4.5v-5h-5v5H5a1 1 0 0 1-1-1z"/></svg>피드</button>
-  <button class="tab" data-tab="past"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg>지난 피드<span class="n" id="unread" hidden></span></button>
+  <button class="tab" data-tab="past"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><path d="M12 8v4.5l3 1.8"/></svg>지난 피드</button>
   <button class="tab" data-tab="saved"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10a1 1 0 0 1 1 1v15l-6-4-6 4V5a1 1 0 0 1 1-1z"/></svg>저장</button>
 </div></nav>
 <div class="toast" id="toast"></div>
@@ -192,6 +222,8 @@ const store = {
 const state = { index: null, batch: null, tab: 'feed', viewing: null, demo: false };
 const progress = store.get('progress', {});   // 배치id → 본 개수
 let saved = store.get('saved', []);           // 저장한 카드
+const pos = store.get('pos', {});             // 배치id → 보던 카드 번호 (다시 열면 여기서 이어 본다)
+if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
 const $ = (s, el = document) => el.querySelector(s);
 const main = $('#main'), pill = $('#pill');
@@ -271,17 +303,58 @@ function shareBtn(item) {
 // ---------- 카드 ----------
 // 카드 계약은 docs/CARDS.md. http(s) 주소만 링크로 쓴다.
 const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//i.test(u) ? u : '');
-function newsCard(item) {
-  const link = !!safeUrl(item.url);
-  const media = h(link ? 'a' : 'div', { class: 'media r43', href: link ? item.url : null, target: '_blank', rel: 'noopener', html: art(item) });
-  media.append(h('span', { class: 'badge' }, item.topicLabel || '뉴스'));
-  return h('article', { class: 'card' },
-    h('div', { class: 'head' },
-      h('div', { class: 'av', style: `background:${avColor(item.topic)}`, html: I.news }),
-      h('div', { class: 'who' }, h('b', {}, item.source), h('i', {}, ago(item.publishedAt)))),
-    media,
-    h('div', { class: 'body' }, h(link ? 'a' : 'p', { class: 'title', href: link ? item.url : null, target: '_blank', rel: 'noopener' }, item.title)),
-    h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), link ? h('a', { class: 'open', href: item.url, target: '_blank', rel: 'noopener' }, '기사 보기') : null));
+// 뉴스는 이어진 것끼리 한 카드에 묶는다. 한 줄 = 작은 그림 + 주제·언론사·시간 + 제목, 누르면 기사.
+function newsRow(item) {
+  const link = safeUrl(item.url);
+  return h('div', { class: 'nrow' },
+    h(link ? 'a' : 'div', { href: link || null, target: '_blank', rel: 'noopener' },
+      h('span', { class: 'nth', html: art(item) }),
+      h('span', { class: 'ntx' }, h('i', {}, [item.topicLabel, item.source, ago(item.publishedAt)].filter(Boolean).join(' · ')), h('b', {}, item.title))),
+    saveBtn(item));
+}
+
+// 상식: 앞면은 질문, 누르면 답. 글은 Claude가 쓴 초안이라 카드에 밝혀 둔다.
+function emblem(cat) {
+  const p = pal(), c = (x, y, r, f, o = 1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" opacity="${o}"/>`;
+  const E = {
+    우주: `${c(52, 54, 26, p.main)}<path d="M52 28a26 26 0 0 1 0 52a34 34 0 0 0 0-52z" fill="${p.mainShade}"/><ellipse cx="52" cy="54" rx="42" ry="9" fill="none" stroke="${p.warm}" stroke-width="5" transform="rotate(-16 52 54)"/><path d="M29 46a26 26 0 0 1 46-4l-46 14z" fill="${p.main}"/>${c(16, 22, 3, p.light)}${c(86, 24, 2.4, p.warm)}`,
+    지구: `${c(52, 54, 30, p.mainShade)}<path d="M30 40q12-14 26-10q2 10-8 13q-4 10-14 9z M54 60q14-8 22 2q-2 14-14 18q-10-8-8-20z" fill="${p.main}"/>${c(82, 24, 9, p.light)}${c(70, 27, 7, p.light)}`,
+    몸: `<path d="M52 84C18 62 20 30 38 28q10 0 14 10q4-10 14-10c18 2 20 34-14 56z" fill="${p.warm}"/><path d="M66 28c18 2 20 34-14 56q26-26 14-56z" fill="${p.warmShade}"/><path d="M24 56h14l6-12l9 22l6-10h20" fill="none" stroke="${p.light}" stroke-width="4.500" stroke-linecap="round" stroke-linejoin="round"/>`,
+    마음: `<path d="M30 84V66q-12-8-10-24q4-20 30-20t32 22l7 13l-8 3v10q0 6-8 6h-9v8z" fill="${p.light}"/>${c(50, 44, 14, p.main)}${c(50, 44, 7, p.warm)}`,
+    동물: `<ellipse cx="52" cy="64" rx="19" ry="16" fill="${p.warm}"/><ellipse cx="28" cy="46" rx="8" ry="11" fill="${p.warm}" transform="rotate(-18 28 46)"/><ellipse cx="44" cy="33" rx="8" ry="11.500" fill="${p.warm}"/><ellipse cx="62" cy="33" rx="8" ry="11.500" fill="${p.warm}"/><ellipse cx="77" cy="46" rx="8" ry="11" fill="${p.warm}" transform="rotate(18 77 46)"/>`,
+    물리: `<g fill="none" stroke="${p.light}" stroke-width="4"><ellipse cx="52" cy="52" rx="38" ry="14"/><ellipse cx="52" cy="52" rx="38" ry="14" transform="rotate(60 52 52)"/><ellipse cx="52" cy="52" rx="38" ry="14" transform="rotate(120 52 52)"/></g>${c(52, 52, 9, p.warm)}${c(88, 48, 5, p.main)}${c(32, 84, 5, p.main)}`,
+    음식: `<path d="M52 34c-10-9-32-4-30 20c1 18 14 30 24 28q6-2 12 0c10 2 23-10 24-28c2-24-20-29-30-20z" fill="${p.warm}"/><path d="M66 30c12 2 18 12 16 24c-1 18-14 30-24 28q20-18 8-52z" fill="${p.warmShade}"/><path d="M52 34q0-12 9-18" fill="none" stroke="${p.light}" stroke-width="4.500" stroke-linecap="round"/><path d="M60 22q12-10 20-3q-8 10-20 3z" fill="${p.main}"/>`,
+    수학: `<rect x="22" y="26" width="44" height="58" rx="8" fill="${p.light}" transform="rotate(-10 44 55)"/><rect x="42" y="24" width="44" height="58" rx="8" fill="${p.main}" transform="rotate(9 64 53)"/><path d="M55 44l17 3M53 56l17 3" stroke="${p.light}" stroke-width="5" stroke-linecap="round"/>`,
+    역사: `<path d="M16 42l36-20l36 20z" fill="${p.warm}"/><rect x="20" y="46" width="64" height="7" rx="2" fill="${p.light}"/><g fill="${p.light}"><rect x="26" y="56" width="9" height="20"/><rect x="47" y="56" width="9" height="20"/><rect x="68" y="56" width="9" height="20"/></g><rect x="16" y="78" width="72" height="8" rx="2" fill="${p.warm}"/>`,
+    기술: `<rect x="26" y="28" width="52" height="52" rx="10" fill="${p.main}"/><rect x="38" y="40" width="28" height="28" rx="5" fill="${p.light}"/><g stroke="${p.warm}" stroke-width="5" stroke-linecap="round"><path d="M38 20v5M52 20v5M66 20v5M38 83v5M52 83v5M66 83v5M18 40h5M18 54h5M18 68h5M81 40h5M81 54h5M81 68h5"/></g>`,
+    문화: `${c(50, 54, 32, '#111312')}<g fill="none" stroke="${p.groove || '#2c302f'}" stroke-width="2">${[26, 21, 16].map((r) => `<circle cx="50" cy="54" r="${r}"/>`).join('')}</g>${c(50, 54, 10, p.warm)}${c(50, 54, 2.5, '#111312')}<path d="M84 18v26" stroke="${p.light}" stroke-width="4" stroke-linecap="round"/><ellipse cx="78" cy="46" rx="7" ry="5.500" fill="${p.light}"/>`,
+  };
+  return `<svg class="emb" viewBox="0 0 104 104" aria-hidden="true">${c(56, 58, 46, p.mainShade, .28)}${E[cat] || E.우주}</svg>`;
+}
+function triviaCard(item) {
+  const label = () => h('span', { class: 'deck' }, '상식 · ' + (item.cat || ''));
+  const more = safeUrl(item.url) ? h('a', { href: item.url, target: '_blank', rel: 'noopener', onclick: (e) => e.stopPropagation() }, '더 읽기') : null;
+  const front = h('div', { class: 'face', html: emblem(item.cat) });
+  front.append(h('div', { class: 'deckrow' }, label()), h('p', { class: 'q' }, item.title), h('div', { class: 'foot' }, '눌러서 답 보기'));
+  const back = h('div', { class: 'face backside' },
+    h('div', { class: 'deckrow' }, label(), saveBtn(item)),
+    h('p', { class: 'qs' }, item.title), h('p', { class: 'ans' }, item.answer), h('p', { class: 'why' }, item.summary),
+    h('div', { class: 'foot' }, '글 Claude', more));
+  const card = h('article', { class: 'card study trivia' }, h('div', { class: 'flip' }, front, back));
+  card.addEventListener('click', () => card.classList.toggle('flipped'));
+  return card;
+}
+function photoCard(item) {
+  const img = h('img', { src: safeUrl(item.image), alt: item.title, loading: 'lazy' });
+  const media = h('a', { class: 'media r43', href: safeUrl(item.url) || null, target: '_blank', rel: 'noopener' }, img, h('span', { class: 'badge' }, '우주 사진'));
+  img.addEventListener('error', () => {
+    if (safeUrl(item.thumb) && !img.dataset.fb) { img.dataset.fb = 1; img.src = item.thumb; return; }
+    img.replaceWith(h('div', { style: 'position:absolute;inset:0', html: art({ ...item, topic: 'space' }) }));
+  });
+  return h('article', { class: 'card' }, media,
+    h('div', { class: 'body' }, h('p', { class: 'title' }, item.title), h('p', { class: 'summary' }, item.summary),
+      h('p', { class: 'credit' }, '사진 ' + (item.credit || item.source || 'NASA') + ' · 글 Claude')),
+    h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), safeUrl(item.url) ? h('a', { class: 'open', href: item.url, target: '_blank', rel: 'noopener' }, 'NASA에서 보기') : null));
 }
 
 let playing = null;
@@ -358,9 +431,21 @@ function genericCard(item) {
       item.tags?.length ? h('div', { class: 'tags' }, item.tags.map((t) => h('span', { class: 'chip' }, '#' + t))) : null),
     h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), url ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener' }, '열기') : null));
 }
-const TYPE_LABEL = { news: '뉴스', video: '영상', study: '공부', note: '메모', deadline: '마감' };
-const RENDERERS = { news: newsCard, video: videoCard, study: studyCard };
-const render = (item) => (RENDERERS[item.type] || genericCard)(item);
+const TYPE_LABEL = { news: '뉴스', video: '영상', study: '공부', trivia: '상식', photo: '사진', note: '메모', deadline: '마감' };
+const RENDERERS = { video: videoCard, study: studyCard, trivia: triviaCard, photo: photoCard };
+// 카드 목록을 그린다. 이어진 뉴스는 한 카드로 묶고, 줄마다 번호(data-i)를 단다.
+function renderList(feed, items) {
+  let block = null;
+  items.forEach((item, i) => {
+    let el;
+    if (item.type === 'news') {
+      if (!block) { block = h('article', { class: 'card news' }); feed.append(block); }
+      el = newsRow(item); block.append(el);
+    } else { block = null; el = (RENDERERS[item.type] || genericCard)(item); feed.append(el); }
+    el.dataset.i = i + 1;
+  });
+  [...feed.children].forEach((c, i) => { c.style.animationDelay = Math.min(i, 4) * 60 + 'ms'; });
+}
 
 // ---------- 끝 화면 일러스트 ----------
 const nightArt = () => nightScene({ palette: pal() });
@@ -401,7 +486,7 @@ function setPill(batch) {
 }
 
 let seenObs, videoObs;
-function showFeed(batch, { past = false } = {}) {
+function showFeed(batch, { past = false, quiet = false } = {}) {
   state.batch = batch; window.scrollTo(0, 0); stopPlaying();
   $('#back').classList.toggle('on', past);
   main.replaceChildren();
@@ -413,7 +498,7 @@ function showFeed(batch, { past = false } = {}) {
   main.append(h('div', { class: 'sub' }, h('h2', {}, batchName(batch.createdAt) + ' 피드'), h('span', {}, batch.items.length + '개')));
   if (state.demo) main.append(h('div', { class: 'demo' }, '미리보기용 예시 데이터야. 실제 피드는 자동 수집이 시작되면 진짜 뉴스와 영상으로 채워져.'));
   const feed = h('div', { class: 'feed' });
-  batch.items.forEach((item, i) => { const c = render(item); c.dataset.i = i + 1; c.style.animationDelay = Math.min(i, 4) * 60 + 'ms'; feed.append(c); });
+  renderList(feed, batch.items);
   const isLatest = state.index?.batches?.[0]?.id === batch.id;
   const end = h('section', { class: 'end', html: nightArt() },
     h('h3', {}, '오늘은 여기까지'),
@@ -424,15 +509,21 @@ function showFeed(batch, { past = false } = {}) {
   feed.append(end);
   main.append(feed);
   setPill(batch);
+  // 보던 자리에서 이어 보기 (다 본 판이나 맨 앞이면 처음부터)
+  const at = pos[batch.id] || 0;
+  if (at > 2 && (progress[batch.id] || 0) < batch.items.length) {
+    feed.querySelector(`[data-i="${at}"]`)?.scrollIntoView();
+    if (!quiet) toast('보던 데부터 이어서');
+  }
 
   seenObs?.disconnect(); videoObs?.disconnect();
   seenObs = new IntersectionObserver((ents) => {
     for (const e of ents) if (e.isIntersecting) {
       const i = +e.target.dataset.i;
-      if (i > (progress[batch.id] || 0)) { progress[batch.id] = i; store.set('progress', progress); setPill(batch); updateUnread(); }
+      if (i > (progress[batch.id] || 0)) { progress[batch.id] = i; store.set('progress', progress); setPill(batch); }
     }
   }, { threshold: 0.6 });
-  feed.querySelectorAll('.card').forEach((c) => seenObs.observe(c));
+  feed.querySelectorAll('[data-i]').forEach((c) => seenObs.observe(c));
   // 화면 밖으로 나간 영상은 멈춤
   videoObs = new IntersectionObserver((ents) => { for (const e of ents) if (!e.isIntersecting && playing?.media === e.target) stopPlaying(); }, { threshold: 0 });
   feed.querySelectorAll('[data-video]').forEach((m) => videoObs.observe(m));
@@ -446,7 +537,7 @@ function showPast() {
     const seen = Math.min(progress[b.id] || 0, b.count), done = seen >= b.count;
     const c = b.counts || {};
     list.append(h('button', { class: 'row', onclick: () => openBatch(b.id) },
-      h('span', { class: 'dot' + (done ? ' read' : '') }),
+      h('span', { class: 'dot' + (seen && !done ? '' : ' read') }),   // 초록 점 = 보다 만 판
       h('div', { style: 'flex:1;min-width:0' },
         h('b', {}, batchName(b.createdAt) + ' 피드'),
         h('i', {}, Object.entries(c).map(([k, n]) => `${TYPE_LABEL[k] || k} ${n}`).join(' · ') + (done ? ' · 다 봤어' : seen ? ` · ${seen}개 봄` : '')),
@@ -465,7 +556,7 @@ function showSaved() {
     main.append(e); return;
   }
   const feed = h('div', { class: 'feed' });
-  saved.forEach((it) => feed.append(render(it)));
+  renderList(feed, saved);
   main.append(feed);
 }
 
@@ -478,7 +569,7 @@ async function openBatch(id) {
 function markTab(t) { document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.dataset.tab === t)); }
 function go(t) {
   state.tab = t; markTab(t);
-  if (t === 'feed') { state.viewing = null; showFeed(state.latest); }
+  if (t === 'feed') { state.viewing = null; showFeed(state.latest, { quiet: state.booted }); state.booted = true; }
   else if (t === 'past') showPast();
   else showSaved();
 }
@@ -488,10 +579,17 @@ document.querySelectorAll('.tab').forEach((b) => b.addEventListener('click', () 
 }));
 $('#back').addEventListener('click', () => go('past'));
 
-function updateUnread() {
-  const n = (state.index?.batches || []).slice(1).filter((b) => (progress[b.id] || 0) < b.count).length;
-  const el = $('#unread'); el.hidden = !n; el.textContent = n;
+// 보던 자리 기억: 스크롤이 잠깐 멈출 때마다 화면 맨 위에 걸린 카드 번호를 적어 둔다
+let posTimer;
+function rememberPos() {
+  if (state.tab !== 'feed' || !state.batch) return;
+  const first = [...main.querySelectorAll('[data-i]')].find((el) => el.getBoundingClientRect().bottom > 120);
+  pos[state.batch.id] = first ? +first.dataset.i : state.batch.items.length;
+  const keep = Object.keys(pos).sort().slice(-30); // 오래된 기록 정리 (배치 id는 날짜순)
+  store.set('pos', Object.fromEntries(keep.map((k) => [k, pos[k]])));
 }
+window.addEventListener('scroll', () => { clearTimeout(posTimer); posTimer = setTimeout(rememberPos, 200); }, { passive: true });
+window.addEventListener('pagehide', rememberPos);
 let tt;
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
 
@@ -510,7 +608,6 @@ async function refresh({ quiet = false } = {}) {
   state.index = ix; state.demo = !!ix.demo;
   const top = ix.batches?.[0];
   state.latest = top ? await loadBatch(top.id) : null;
-  updateUnread();
   if (!quiet) go(state.tab);
   else if (top && top.id !== prevTop) { toast('새 피드가 왔어'); if (state.tab === 'feed' && !state.viewing && window.scrollY < 200) showFeed(state.latest); }
 }

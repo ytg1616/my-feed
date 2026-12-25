@@ -151,12 +151,21 @@ export function isOpinion(item, cfg) {
 }
 export const isPolitical = (item, cfg) => cfg.politicsKeywords.some((k) => item.title.includes(k));
 
+// 주제에 안 맞는 기사: 과학의 주식·투자, 게임의 홍보성 예고, 문화의 협회·기관 소식 (topicBlock, 정규식). topicAllow에 맞으면 살린다.
+export function isOffTopic(item, cfg) {
+  const block = cfg.topicBlock?.[item.topic], allow = cfg.topicAllow?.[item.topic];
+  if (!block || (allow && new RegExp(allow, 'i').test(item.title))) return false;
+  return new RegExp(block, 'i').test(item.title);
+}
+
 export function hostOf(u) { try { return new URL(u).hostname.toLowerCase(); } catch { return ''; } }
 // 잡음: 인사·부고·포토 같은 머리표, 기계번역·보도자료 사이트, 제목이 거의 외국어인 기사, 제목이 언론사 이름뿐인 깨진 항목
 export function isNoise(item, cfg) {
   const t = item.title;
   if (item.source && t.trim() === item.source.trim()) return true;
   if ((cfg.noiseMarkers || []).some((m) => t.includes(m))) return true;
+  // 언론사 이름 자리에 주소나 블로그가 온 것, 번역 사이트
+  if (/^(https?:|www\.)|\.vn$|blog|블로그/i.test(item.source || '')) return true;
   const host = hostOf(item.sourceUrl);
   if (host && (cfg.blockSourceHosts || []).some((b) => host === b || host.endsWith('.' + b))) return true;
   const letters = t.match(/\p{L}/gu) || [], ko = t.match(/[가-힣]/g) || [];
@@ -189,11 +198,12 @@ export function similar(a, b) {
 // ---------- 고르기 ----------
 // 뉴스: 주제를 돌아가며 한 개씩, 언론사당 상한, 정치 상한, 비슷한 제목은 하나만.
 // 순서는 구글 피드 순위(rank)가 먼저, 같으면 최신 기사 먼저.
-export function pickNews(pool, cfg, want, now = Date.now()) {
+// recent: 최근 며칠 배치에 이미 나온 제목들. 거의 같은 기사는 다시 넣지 않는다.
+export function pickNews(pool, cfg, want, now = Date.now(), recent = []) {
   const maxAge = cfg.newsMaxAgeHours * 3600e3;
   const fresh = pool
     .filter((x) => now - new Date(x.publishedAt).getTime() <= maxAge)
-    .filter((x) => !isOpinion(x, cfg) && !isNoise(x, cfg))
+    .filter((x) => !isOpinion(x, cfg) && !isNoise(x, cfg) && !isOffTopic(x, cfg))
     .sort((a, b) => ((a.rank ?? 0) - (b.rank ?? 0)) || (new Date(b.publishedAt) - new Date(a.publishedAt)));
 
   const byTopic = new Map();
@@ -211,7 +221,7 @@ export function pickNews(pool, cfg, want, now = Date.now()) {
         const x = q.shift();
         const ok = outletKey(x);
         if ((outlet.get(ok) || 0) >= cfg.perOutletCap) continue;
-        if (chosen.some((c) => similar(c.title, x.title))) continue;
+        if (chosen.some((c) => similar(c.title, x.title)) || recent.some((t) => similar(t, x.title))) continue;
         const pol = isPolitical(x, cfg);
         if (pol && politics >= cfg.politicsCap) continue;
         if (pol) politics++;
@@ -280,26 +290,42 @@ export function repeatStudy(cards, groups) {
     Array.from({ length: groups[i] }, (_, r) => ({ ...c, rep: r + 1, reps: groups[i] })));
 }
 
+// 상식 카드: 덜 나온 것부터, 같은 횟수면 무작위. 한 배치에는 되도록 서로 다른 분야로.
+export function leastShown(cards, stats, random = Math.random) {
+  return cards.map((c) => ({ c, n: stats[c.id]?.n || 0, r: random() })).sort((a, b) => (a.n - b.n) || (a.r - b.r)).map((x) => x.c);
+}
+export function pickTrivia(cards, stats, want, random = Math.random) {
+  const order = leastShown(cards.map((c) => ({ ...c, id: 'trivia:' + c.id })), stats, random), out = [], cats = new Set();
+  const least = Math.min(...order.slice(0, 1).map((c) => stats[c.id]?.n || 0));
+  // 1차: 가장 덜 나온 묶음 안에서 분야가 겹치지 않게, 2차: 남은 칸은 순서대로
+  for (const c of order) if (out.length < want && !cats.has(c.cat) && (stats[c.id]?.n || 0) === least) { cats.add(c.cat); out.push(c); }
+  for (const c of order) if (out.length < want && !out.includes(c)) out.push(c);
+  return out.map((c) => ({ id: 't-' + c.id, cardId: c.id, type: 'trivia', lane: 'study', cat: c.cat, title: c.q, answer: c.a, summary: c.text,
+    source: '상식', url: 'https://ko.wikipedia.org/wiki/Special:Search?search=' + encodeURIComponent(c.wiki) }));
+}
+
 // ---------- 섞기 ----------
-// studyEvery번째마다 공부 카드 (0이면 공부 칸 없음). 나머지 칸에는 영상을 고르게 흩고 사이를 뉴스로 채운다.
-export function mix({ news, videos, study, studyEvery, batchSize }) {
-  const content = [];
-  const total = Math.min(news.length + videos.length, batchSize - (studyEvery ? Math.floor(batchSize / studyEvery) : 0));
-  const vCount = Math.min(videos.length, total);
-  const nCount = Math.min(news.length, total - vCount);
-  const slots = vCount + nCount;
-  const vSlots = new Set();
-  for (let i = 0; i < vCount; i++) vSlots.add(Math.min(slots - 1, Math.floor(((i + 0.5) * slots) / vCount)));
-  let vi = 0, ni = 0;
-  for (let i = 0; i < slots; i++) {
-    if (vSlots.has(i) && vi < vCount) content.push(videos[vi++]);
-    else if (ni < nCount) content.push(news[ni++]);
-    else content.push(videos[vi++]);
-  }
-  const out = []; let si = 0;
-  for (const c of content) {
-    out.push(c);
-    if (studyEvery && (out.length + 1) % studyEvery === 0 && si < study.length && out.length < batchSize) out.push(study[si++]);
+// 뉴스는 bundle개씩 묶어 한 덩어리로 놓고(화면이 한 카드로 그린다), 덩어리 사이에 영상과 공부·상식 카드를 고르게 놓는다.
+export function mix({ news, videos, study, batchSize, bundle = 1 }) {
+  const spread = (few, many) => { // few를 many 사이에 고르게 끼운다
+    const out = [], total = few.length + many.length, slots = new Set();
+    for (let i = 0; i < few.length; i++) slots.add(Math.floor(((i + 0.5) * total) / few.length));
+    let f = 0, m = 0;
+    for (let i = 0; i < total; i++) out.push(slots.has(i) ? few[f++] : many[m++]);
+    return out;
+  };
+  const big = study.length <= videos.length ? spread(study, videos) : spread(videos, study);
+  const n = Math.ceil(news.length / bundle), blocks = [];
+  for (let i = 0; i < n; i++) blocks.push(news.slice(Math.round((i * news.length) / n), Math.round(((i + 1) * news.length) / n)));
+  const out = [];
+  if (big.length >= blocks.length) { // 뉴스 묶음으로 시작해서 큰 카드들 사이에 하나씩
+    let b = 0;
+    for (let i = 0; i < blocks.length; i++) { out.push(...blocks[i]); const end = Math.round(((i + 1) * big.length) / blocks.length); while (b < end) out.push(big[b++]); }
+    out.push(...big.slice(b));
+  } else {
+    let k = 0;
+    for (let i = 0; i < big.length; i++) { const end = Math.round(((i + 1) * blocks.length) / (big.length + 1)); while (k < end) out.push(...blocks[k++]); out.push(big[i]); }
+    while (k < blocks.length) out.push(...blocks[k++]);
   }
   return out.slice(0, batchSize);
 }
