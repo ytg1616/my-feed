@@ -244,6 +244,13 @@ export function pickVideos(pool, want, { perChannelCap = 0, groupChannel = new M
   return out;
 }
 
+// 영상이 배치의 일정 비율(share)을 넘지 않게 하는 상한. others = 영상이 아닌 카드 수.
+// 예) share 0.334(1/3), 나머지 20장 → 영상 최대 10장. share가 없거나 1 이상이면 상한 없음.
+export function videoLimit(others, share) {
+  if (!share || share >= 1) return Infinity;
+  return Math.floor((others * share) / (1 - share));
+}
+
 // 공부 카드: 덜 나온 카드부터, 같은 횟수면 오래전에 나온 카드부터.
 export function pickStudy(cards, stats, want) {
   return [...cards]
@@ -274,10 +281,10 @@ export function repeatStudy(cards, groups) {
 }
 
 // ---------- 섞기 ----------
-// 6번째마다 공부 카드. 나머지 칸에는 영상을 고르게 흩고 사이를 뉴스로 채운다.
+// studyEvery번째마다 공부 카드 (0이면 공부 칸 없음). 나머지 칸에는 영상을 고르게 흩고 사이를 뉴스로 채운다.
 export function mix({ news, videos, study, studyEvery, batchSize }) {
   const content = [];
-  const total = Math.min(news.length + videos.length, batchSize - Math.floor(batchSize / studyEvery));
+  const total = Math.min(news.length + videos.length, batchSize - (studyEvery ? Math.floor(batchSize / studyEvery) : 0));
   const vCount = Math.min(videos.length, total);
   const nCount = Math.min(news.length, total - vCount);
   const slots = vCount + nCount;
@@ -292,7 +299,7 @@ export function mix({ news, videos, study, studyEvery, batchSize }) {
   const out = []; let si = 0;
   for (const c of content) {
     out.push(c);
-    if ((out.length + 1) % studyEvery === 0 && si < study.length && out.length < batchSize) out.push(study[si++]);
+    if (studyEvery && (out.length + 1) % studyEvery === 0 && si < study.length && out.length < batchSize) out.push(study[si++]);
   }
   return out.slice(0, batchSize);
 }

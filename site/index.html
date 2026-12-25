@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>my feed</title>
-<meta name="claude:search" content="A personal Instagram-style feed app for iPhone that mixes news headlines, science YouTube videos and flip-able study flashcards in one dark green and charcoal stream. It shows at most 30 cards per batch and ends with a calm night-sky screen, with tabs for past feeds and saved cards. Flat, rounded space illustrations decorate each card.">
+<meta name="claude:search" content="A personal Instagram-style feed app for iPhone and iPad that mixes news headlines and science YouTube videos, with optional flip-able study flashcards, in one dark green and charcoal stream. It shows at most 30 cards per batch and ends with a calm night-sky screen, with tabs for past feeds and saved cards. Flat, rounded space illustrations decorate each card.">
 <meta name="theme-color" content="#0e0f0f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -136,6 +136,30 @@ a{color:inherit;text-decoration:none}
 .tab .n{position:absolute;top:2px;left:calc(50% + 6px);min-width:16px;height:16px;border-radius:8px;background:var(--bright);color:#062;font-size:10px;line-height:16px;padding:0 4px;color:var(--onbright)}
 .toast{position:fixed;left:50%;top:calc(64px + var(--top));transform:translate(-50%,-20px);opacity:0;transition:.35s;z-index:30;background:var(--green);color:#fff;font-size:14px;font-weight:600;padding:10px 18px;border-radius:99px;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+
+/* 아이패드: 한 줄 피드는 그대로 두고 카드·글자·버튼을 키운다 (가로로 눕힌 아이폰은 높이 조건으로 제외) */
+@media (min-width:700px) and (min-height:600px){
+  .app{max-width:720px}
+  .tabs div{max-width:720px}
+  body{font-size:17px}
+  .top{padding:calc(14px + var(--top)) 24px 14px;gap:12px}
+  .logo{width:36px;height:36px}.word{font-size:24px}.pill{font-size:15px;padding:7px 16px}
+  .theme{width:44px;height:44px}.theme svg{width:25px;height:25px}
+  .sub{padding:22px 26px 6px}.sub h2{font-size:22px}.sub span{font-size:15px}
+  .feed,.list{padding:12px 20px 32px}.feed{gap:22px}.list{gap:14px}
+  .card,.end{border-radius:24px}
+  .head{padding:16px 20px;gap:14px}.av{width:42px;height:42px}.av svg{width:22px;height:22px}
+  .who b{font-size:17px}.who i{font-size:14px}.chip,.badge{font-size:13px}
+  .r43{aspect-ratio:16/9}
+  .r916{width:auto;height:72vh}
+  .play span{width:78px;height:78px}
+  .body{padding:18px 24px 6px}.title{font-size:21px}.summary{font-size:16px}
+  .acts{padding:8px 14px 12px}.act{width:46px;height:46px}.act svg{width:26px;height:26px}.open{font-size:16px;padding:10px 12px}
+  .face{padding:26px 28px}.term{font-size:38px}.latin,.hint,.study li{font-size:17px}.deck,.tap{font-size:14px}
+  .end h3{font-size:28px}.end p{font-size:16px}.btn{font-size:16px;height:50px;padding:0 26px}
+  .row{padding:20px}.row b{font-size:18px}.row i{font-size:14px}
+  .tab{font-size:13px}.tab svg{width:28px;height:28px}
+}
 </style>
 </head>
 <body>

@@ -1,8 +1,10 @@
 {
   "batchSize": 30,
+  "studyOn": false,
   "studyEvery": 6,
   "studyRepeat": 3,
   "videoTarget": 10,
+  "videoMaxShare": 0.334,
   "perChannelCap": 4,
   "minNewItems": 8,
   "newsMaxAgeHours": 48,

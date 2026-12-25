@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
-import { similar, isOpinion, isNoise, parseJsonFeed, outletKey, pickVideos, studyGroups } from './lib.mjs';
+import { similar, isOpinion, isNoise, parseJsonFeed, outletKey, pickVideos, videoLimit, studyGroups } from './lib.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const T = mkdtempSync(path.join(tmpdir(), 'feedtest-'));
@@ -35,6 +35,8 @@ cfg.plugins = [
   { id: 'escape', type: 'jsonfeed', path: '../outside.json' },
   { id: 'weird', type: 'nope' },
 ];
+const liveStudyOn = cfg.studyOn; // 실제 설정값. 아래 1)~14)는 공부 칸을 켠 상태로 검사하고, 16)에서 끈 상태를 검사
+cfg.studyOn = true;
 writeFileSync(cfgPath, JSON.stringify(cfg));
 // state.json이 BOM으로 시작해도 죽지 않아야 함 (PowerShell로 저장한 경우)
 mkdirSync(path.join(T, 'data'));
@@ -178,6 +180,25 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   const other = 'UC' + 'o'.repeat(22), owner = 'UC' + 'k'.repeat(22);
   assert.equal(findChannelId(`{"channelId":"${other}"}<link rel="canonical" href="https://www.youtube.com/channel/${owner}">`), owner);
   assert.equal(findChannelId(`{"channelId":"${other}"}`), null, '주인 표시가 없으면 모른다고 함');
+}
+// 16) 영상 비율 상한(1/3)과 공부 칸 끄기
+{
+  const share = (b) => b.items.filter((x) => (x.lane || x.type) === 'video').length / b.items.length;
+  for (const b of batches) assert.ok(share(b) <= 1 / 3 + 1e-9, '영상 1/3 이하 (공부 켬) ' + share(b));
+  assert.equal(videoLimit(20, 0.334), 10); assert.equal(videoLimit(0, 0.334), 0); assert.equal(videoLimit(7, 0.334), 3);
+  assert.equal(videoLimit(5, 0), Infinity, '비율 설정이 없으면 상한 없음');
+  // 공부를 끄고 처음부터 다시 수집
+  rmSync(path.join(T, 'site/data'), { recursive: true, force: true }); rmSync(path.join(T, 'data'), { recursive: true, force: true });
+  writeFileSync(cfgPath, JSON.stringify({ ...cfg, studyOn: false }));
+  run(NOW1);
+  const [f] = readdirSync(path.join(T, 'site/data/batches'));
+  const off = JSON.parse(readFileSync(path.join(T, 'site/data/batches', f), 'utf8'));
+  assert.ok(off.items.length > 0 && off.items.length <= cfg.batchSize);
+  assert.ok(off.items.every((x) => x.type !== 'study'), '공부를 끄면 공부 카드 없음');
+  assert.ok(off.items.some((x) => x.type === 'deadline'), '공부 칸이 없어도 마감 카드는 나옴');
+  assert.ok(off.items.some((x) => x.type === 'video') && share(off) <= 1 / 3 + 1e-9, '영상 1/3 이하 (공부 끔) ' + share(off));
+  assert.equal(JSON.parse(readFileSync(path.join(T, 'data/state.json'), 'utf8')).study['anat-deltoid'], undefined, '끈 동안 공부 기록은 안 바뀜');
+  console.log('공부 끔:', off.items.map((x) => x.type[0]).join(''), `영상 ${(share(off) * 100).toFixed(0)}%`, '| 실제 설정 studyOn =', liveStudyOn);
 }
 console.log('순서:', first.items.map((x) => x.type[0]).join(''));
 console.log('언론사별:', JSON.stringify(per), '정치:', pol, '채널별:', JSON.stringify(perCh), '배치 수:', batches.length);

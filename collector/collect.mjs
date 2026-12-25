@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { pickNews, pickVideos, pickStudy, studyGroups, repeatStudy, mix, sha } from './lib.mjs';
+import { pickNews, pickVideos, videoLimit, pickStudy, studyGroups, repeatStudy, mix, sha } from './lib.mjs';
 import { ADAPTERS } from './sources/index.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -134,14 +134,20 @@ async function main() {
   log(`소스 ${okCount}/${sources.length}개 성공 · 새 뉴스 ${news.length} · 새 영상 ${videos.length} · 플러그인 ${plugin.news.length + plugin.video.length + plugin.study.length}`);
 
   // 3) 고르기
-  const contentSlots = cfg.batchSize - Math.floor(cfg.batchSize / cfg.studyEvery);
+  // studyOn이 false면 공부 칸을 없앤다 (방학 등). 공부 칸으로 오던 플러그인 카드(마감 등)는 뉴스 갈래로 옮겨 잃지 않게 한다.
+  const studyEvery = cfg.studyOn === false ? 0 : cfg.studyEvery;
+  if (!studyEvery) plugin.news.push(...plugin.study.splice(0));
+  const contentSlots = cfg.batchSize - (studyEvery ? Math.floor(cfg.batchSize / studyEvery) : 0);
+  const studySlots = (n) => (studyEvery ? Math.floor((n + Math.floor(n / (studyEvery - 1))) / studyEvery) : 0);
   const groupChannel = new Map();
   const pickedVideos = [...plugin.video, ...pickVideos(videos, Math.max(0, cfg.videoTarget - plugin.video.length), { perChannelCap: cfg.perChannelCap || 0, groupChannel })];
   const pickedNews = [...plugin.news, ...pickNews(news, cfg, Math.max(0, contentSlots - pickedVideos.length - plugin.news.length), NOW)];
   // 뉴스가 부족해서 남는 칸은 영상으로 더 채운다 (채널 상한은 풀고, 쿠르츠 영/한 규칙은 유지)
   const room = contentSlots - pickedVideos.length - pickedNews.length;
   const extraVideos = room > 0 ? pickVideos(videos.filter((v) => !pickedVideos.includes(v)), room, { groupChannel }) : [];
-  const allVideos = [...pickedVideos, ...extraVideos];
+  // 영상은 전체의 videoMaxShare(1/3)를 넘지 않는다. 뉴스가 모자란 날엔 영상으로 메우지 않고 배치가 짧아진다.
+  let allVideos = [...pickedVideos, ...extraVideos];
+  while (allVideos.length > videoLimit(pickedNews.length + studySlots(pickedNews.length + allVideos.length), cfg.videoMaxShare)) allVideos.pop();
   for (const v of allVideos) if (v.type === 'video' && v.videoId) v.isShort = await detectShort(v, state);
   const fresh = pickedNews.length + allVideos.length;
 
@@ -156,12 +162,12 @@ async function main() {
     return finish(failed, sources.length);
   }
 
-  const studyCount = Math.floor((fresh + Math.floor(fresh / (cfg.studyEvery - 1))) / cfg.studyEvery);
+  const studyCount = studySlots(fresh);
   // 한 번만 나오는 플러그인 카드(마감 등)가 먼저, 남은 공부 칸은 같은 카드를 studyRepeat번씩 연달아
   const oneShots = plugin.study.slice(0, studyCount);
   const groups = studyGroups(studyCount - oneShots.length, cfg.studyRepeat || 1);
   const pickedStudy = [...oneShots, ...repeatStudy(pickStudy(studyPool, state.study, groups.length), groups)];
-  const items = mix({ news: pickedNews, videos: allVideos, study: pickedStudy, studyEvery: cfg.studyEvery, batchSize: cfg.batchSize }).map(slim);
+  const items = mix({ news: pickedNews, videos: allVideos, study: pickedStudy, studyEvery, batchSize: cfg.batchSize }).map(slim);
 
   // 4) 저장
   const createdAt = new Date(NOW).toISOString();
