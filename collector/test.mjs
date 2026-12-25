@@ -279,7 +279,7 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   const three = pickTrivia(triv.cards, {}, 3); assert.equal(new Set(three.map((c) => c.cat)).size, 3, '한 판의 상식은 서로 다른 분야');
   // 주제 거르기: 빠져야 할 것과 남아야 할 것
   const off = (topic, title) => isOffTopic({ topic, title }, cfg);
-  assert.ok(off('science', "삼전닉스 주춤할 때 현대차그룹 달렸다…한 달 새 시총 56조 '쑥'") && off('game', "넷마블, '일곱 개의 대죄: Origin' 업데이트 예고") && off('culture', "김소린, '한류힙합문화대상' 우수 아티스트상 수상") && off('culture', "[코트 위 힙합] '38 Flexing' 이관희"));
+  assert.ok(off('science', "삼전닉스 주춤할 때 현대차그룹 달렸다…한 달 새 시총 56조 '쑥'") && off('game', "넷마블, '일곱 개의 대죄: Origin' 업데이트 예고") && off('culture', "김소린, '한류힙합문화대상' 우수 아티스트상 수상") && off('culture', '도끼, ♥︎이하이에 무릎 꿇더니…크리스마스엔 달달 뽀뽀') && off('culture', "[코트 위 힙합] '38 Flexing' 이관희"));
   assert.ok(!off('science', 'ESA, NASA 의존 끊고 2036년 독자 유인 우주선 띄운다…1억 유로 선행 투자 결정') && !off('game', 'ARC Raiders 2.9.0 업데이트 총정리') && !off('game', "뱀서 개발사 신작 '뱀파이어 파티' 스팀서 깜짝 무료 출시") && !off('culture', '평론가 14인이 뽑은 올해 최고의 앨범과 노래는?') && !off('current', '이벤트 예고'));
   // 섞기: 개수 보존, 뉴스 묶음, 극단적인 비율
   const N = (n, t) => Array.from({ length: n }, (_, i) => ({ id: t + i, type: t }));
