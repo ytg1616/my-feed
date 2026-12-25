@@ -36,8 +36,9 @@
 - 배포됨: https://ytg1616.github.io/my-feed/ (공개 저장소 ytg1616/my-feed, Pages Source = GitHub Actions)
 - 6시간마다 자동 수집. 미국 서버에서도 소스 17/17 성공 확인. 손으로 돌리기: `gh workflow run update.yml`
 - 봇이 site/data·data를 커밋하니 **작업 전에 `git pull`** 부터
-- 영상이 말랐음: 채널 6개의 최근 15개씩을 12월 16일쯤 다 써서 배치당 평균 1.6개. 유튜브 RSS가 가끔 503을 냄(다음 수집 때 회복)
-- 옛날 영상 꺼내 쓰기: 코드 완성(collector/backlog.mjs). **저장소 Secret `YOUTUBE_API_KEY`가 있어야 켜짐** (존이 발급·등록, 파일이나 채팅에 적지 말 것). 새 영상 먼저, 남는 자리를 채널 골고루 무작위 옛날 영상으로. 목록은 data/backlog.json에 두고 25일마다 새로 받음(유튜브 약관: 30일). 실제 API로는 키 등록 뒤 첫 수집에서 확인 필요 → index.json의 health `youtube:옛날 영상`
+- 영상: 새 영상 먼저, 남는 자리는 옛날 영상(collector/backlog.mjs)으로 채워 한 판 10개. 2026-12-25 실제 API로 확인(채널 5개, 5,928개). 키는 저장소 Secret `YOUTUBE_API_KEY` (Google Cloud `Project hermes`에서 발급 — 프로젝트를 지우면 같이 사라짐. 파일이나 채팅에 적지 말 것)
+- 옛날 영상 목록은 data/backlog.json, 25일마다 새로 받음(유튜브 약관: 30일). 상태는 index.json의 health `youtube:옛날 영상`. 유튜브 RSS가 가끔 503을 내도 옛날 영상으로 채워짐
+- 쿠르츠 한국어판은 전체가 66개뿐이라 빨리 떨어짐 → 떨어지면 영어판 옛날 영상(`backlog: false` 제거) 검토
 - 남은 일: 아이폰·아이패드 Safari → 공유 → 홈 화면에 추가 (존이 직접)
 
 ## 나중에 만들 것 (트리거가 오면)
