@@ -1,6 +1,16 @@
 {
  "batches": [
   {
+   "id": "202612261310-74cd57",
+   "createdAt": "2026-12-26T13:10:24.196Z",
+   "count": 30,
+   "counts": {
+    "news": 16,
+    "video": 10,
+    "trivia": 4
+   }
+  },
+  {
    "id": "202612252258-ea926c",
    "createdAt": "2026-12-25T22:58:19.396Z",
    "count": 30,
@@ -397,144 +407,144 @@
    }
   }
  ],
- "checkedAt": "2026-12-25T22:58:19.396Z",
+ "checkedAt": "2026-12-26T13:10:24.196Z",
  "updateEveryHours": 6,
  "health": {
   "gnews:current:gnews:topic:WORLD": {
    "ok": true,
-   "count": 26,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 30,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:current:gnews:topic:NATION": {
    "ok": true,
    "count": 70,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
-  },
-  "gnews:science:gnews:topic:TECHNOLOGY": {
-   "ok": true,
-   "count": 60,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
-  },
-  "gnews:science:gnews:search:우주 탐사": {
-   "ok": true,
-   "count": 27,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:science:gnews:topic:SCIENCE": {
    "ok": true,
-   "count": 54,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 57,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
+  },
+  "gnews:science:gnews:topic:TECHNOLOGY": {
+   "ok": true,
+   "count": 63,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:science:gnews:search:물리학": {
    "ok": true,
-   "count": 32,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 16,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
+  },
+  "gnews:science:gnews:search:우주 탐사": {
+   "ok": true,
+   "count": 20,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:science:gnews:search:연구팀": {
    "ok": true,
-   "count": 53,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 46,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:science:gnews:search:NASA": {
    "ok": true,
-   "count": 49,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 45,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:culture:gnews:search:힙합 앨범": {
    "ok": true,
-   "count": 9,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 7,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:culture:gnews:search:래퍼 신곡": {
    "ok": true,
    "count": 4,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:culture:gnews:search:힙합": {
    "ok": true,
-   "count": 44,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 23,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:culture:gnews:search:힙합 공연": {
    "ok": true,
-   "count": 11,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 6,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:culture:gnews:search:인디 음악": {
    "ok": true,
-   "count": 10,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 9,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
-  "gnews:culture:gnews:search:미술관 전시": {
+  "gnews:game:gnews:search:아크 레이더스": {
    "ok": true,
-   "count": 91,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 9,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:game:gnews:search:ARC Raiders": {
    "ok": true,
-   "count": 6,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 9,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
+  },
+  "gnews:culture:gnews:search:미술관 전시": {
+   "ok": true,
+   "count": 64,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "youtube:Kurzgesagt – In a Nutshell": {
    "ok": true,
    "count": 6,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
-  "gnews:game:gnews:search:아크 레이더스": {
+  "gnews:game:gnews:search:인디게임": {
    "ok": true,
-   "count": 8,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
-  },
-  "gnews:game:gnews:search:스팀 게임": {
-   "ok": true,
-   "count": 80,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
-  },
-  "youtube:한눈에 보는 세상 – Kurzgesagt": {
-   "ok": true,
-   "count": 15,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 31,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "youtube:minutephysics": {
    "ok": true,
    "count": 15,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "youtube:TED-Ed": {
    "ok": true,
    "count": 15,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
+  },
+  "youtube:한눈에 보는 세상 – Kurzgesagt": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
+  },
+  "gnews:game:gnews:search:스팀 게임": {
+   "ok": true,
+   "count": 54,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "youtube:안될과학 Unrealscience": {
    "ok": true,
    "count": 15,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
-  },
-  "gnews:game:gnews:search:인디게임": {
-   "ok": true,
-   "count": 55,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:game:gnews:search:게임 리뷰": {
    "ok": true,
-   "count": 70,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 72,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "youtube:취미는 과학": {
    "ok": true,
-   "count": 12,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 14,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "gnews:game:gnews:search:게임 신작": {
    "ok": true,
-   "count": 59,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 53,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   },
   "youtube:옛날 영상": {
    "ok": true,
-   "count": 10,
-   "lastOkAt": "2026-12-25T22:58:19.396Z"
+   "count": 5,
+   "lastOkAt": "2026-12-26T13:10:24.196Z"
   }
  },
- "updatedAt": "2026-12-25T22:58:19.396Z"
+ "updatedAt": "2026-12-26T13:10:24.196Z"
 }
