@@ -1,6 +1,16 @@
 {
  "batches": [
   {
+   "id": "202612282231-e086c9",
+   "createdAt": "2026-12-28T22:31:29.108Z",
+   "count": 30,
+   "counts": {
+    "news": 16,
+    "video": 10,
+    "trivia": 4
+   }
+  },
+  {
    "id": "202612280642-6353d6",
    "createdAt": "2026-12-28T06:42:12.553Z",
    "count": 30,
@@ -457,144 +467,144 @@
    }
   }
  ],
- "checkedAt": "2026-12-28T06:42:12.553Z",
+ "checkedAt": "2026-12-28T22:31:29.108Z",
  "updateEveryHours": 6,
  "health": {
   "gnews:science:gnews:search:물리학": {
    "ok": true,
-   "count": 15,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "gnews:science:gnews:search:우주 탐사": {
-   "ok": true,
-   "count": 17,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "gnews:science:gnews:search:연구팀": {
-   "ok": true,
-   "count": 53,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "gnews:science:gnews:search:NASA": {
-   "ok": true,
-   "count": 44,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 28,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:current:gnews:topic:WORLD": {
    "ok": true,
-   "count": 23,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 26,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
-  "gnews:culture:gnews:search:힙합 앨범": {
+  "gnews:science:gnews:search:우주 탐사": {
    "ok": true,
-   "count": 4,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 19,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:science:gnews:search:NASA": {
+   "ok": true,
+   "count": 41,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:science:gnews:search:연구팀": {
+   "ok": true,
+   "count": 68,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:science:gnews:topic:SCIENCE": {
    "ok": true,
-   "count": 64,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "gnews:culture:gnews:search:힙합": {
-   "ok": true,
-   "count": 34,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 65,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:current:gnews:topic:NATION": {
    "ok": true,
    "count": 70,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "gnews:culture:gnews:search:래퍼 신곡": {
-   "ok": true,
-   "count": 3,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:science:gnews:topic:TECHNOLOGY": {
    "ok": true,
-   "count": 69,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 63,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:culture:gnews:search:힙합 앨범": {
+   "ok": true,
+   "count": 3,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:culture:gnews:search:래퍼 신곡": {
+   "ok": true,
+   "count": 5,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:culture:gnews:search:힙합": {
+   "ok": true,
+   "count": 46,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:culture:gnews:search:힙합 공연": {
    "ok": true,
-   "count": 13,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 16,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:culture:gnews:search:인디 음악": {
    "ok": true,
-   "count": 16,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "gnews:game:gnews:search:ARC Raiders": {
-   "ok": true,
-   "count": 14,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 19,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:game:gnews:search:아크 레이더스": {
    "ok": true,
    "count": 15,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
-  "gnews:game:gnews:search:스팀 게임": {
+  "gnews:game:gnews:search:ARC Raiders": {
    "ok": true,
-   "count": 77,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 12,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
-  "gnews:culture:gnews:search:미술관 전시": {
+  "youtube:Kurzgesagt – In a Nutshell": {
    "ok": true,
-   "count": 80,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 5,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:game:gnews:search:인디게임": {
    "ok": true,
-   "count": 56,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
-  },
-  "youtube:Kurzgesagt – In a Nutshell": {
-   "ok": false,
-   "error": "HTTP 503",
-   "lastOkAt": "2026-12-27T22:19:41.294Z"
+   "count": 57,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "youtube:한눈에 보는 세상 – Kurzgesagt": {
-   "ok": false,
-   "error": "HTTP 503",
-   "lastOkAt": "2026-12-27T22:19:41.294Z"
-  },
-  "youtube:취미는 과학": {
-   "ok": false,
-   "error": "HTTP 503",
-   "lastOkAt": "2026-12-27T22:19:41.294Z"
-  },
-  "gnews:game:gnews:search:게임 신작": {
    "ok": true,
-   "count": 58,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 15,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:culture:gnews:search:미술관 전시": {
+   "ok": true,
+   "count": 90,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "youtube:TED-Ed": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "gnews:game:gnews:search:스팀 게임": {
+   "ok": true,
+   "count": 83,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "youtube:minutephysics": {
-   "ok": false,
-   "error": "HTTP 503",
-   "lastOkAt": "2026-12-27T22:19:41.294Z"
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
+  },
+  "youtube:안될과학 Unrealscience": {
+   "ok": true,
+   "count": 15,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "gnews:game:gnews:search:게임 리뷰": {
    "ok": true,
-   "count": 75,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 73,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
-  "youtube:TED-Ed": {
-   "ok": false,
-   "error": "HTTP 503",
-   "lastOkAt": "2026-12-27T22:19:41.294Z"
+  "youtube:취미는 과학": {
+   "ok": true,
+   "count": 14,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
-  "youtube:안될과학 Unrealscience": {
-   "ok": false,
-   "error": "HTTP 503",
-   "lastOkAt": "2026-12-27T22:19:41.294Z"
+  "gnews:game:gnews:search:게임 신작": {
+   "ok": true,
+   "count": 49,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   },
   "youtube:옛날 영상": {
    "ok": true,
-   "count": 10,
-   "lastOkAt": "2026-12-28T06:42:12.553Z"
+   "count": 8,
+   "lastOkAt": "2026-12-28T22:31:29.108Z"
   }
  },
- "updatedAt": "2026-12-28T06:42:12.553Z"
+ "updatedAt": "2026-12-28T22:31:29.108Z"
 }
