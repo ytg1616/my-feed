@@ -117,6 +117,34 @@ a{color:inherit;text-decoration:none}
 .emb{position:absolute;right:-8px;bottom:-14px;width:136px;height:136px;pointer-events:none}
 .credit{font-size:12px;color:var(--dim);margin:8px 0 0}
 
+/* 역사 · 뭐가 먼저 · 낯선 분야 · 이어지는 이슈 */
+.plain{cursor:default;perspective:none}
+.pad{padding:18px 18px 8px;position:relative;overflow:hidden}
+.ttl{font-size:21px;font-weight:800;line-height:1.35;letter-spacing:-.02em;margin:10px 0 0;word-break:keep-all}
+.study .ttl{color:#fff}
+.evs{margin:12px 0 0;padding:0;list-style:none;position:relative}
+.study .evs li{margin:0;padding:0;border:0}
+.evs a,.evs div{display:flex;gap:12px;padding:11px 0;border-top:1px solid var(--study-line);font-size:15px;line-height:1.5;color:var(--study-li);word-break:keep-all;overflow-wrap:anywhere}
+.evs li:first-child>*{border-top:0}
+.evs b{flex:none;width:74px;font-weight:700;color:var(--gold);font-variant-numeric:tabular-nums}
+.low{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--study-tap);padding:2px 0 6px}
+.low a{margin-left:auto;color:var(--study-deck);font-weight:600;padding:8px 0}
+.low .act{margin:0 -8px 0 0;color:var(--study-deck)}
+.opt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;margin-top:10px;padding:14px;border-radius:14px;border:1.5px solid var(--study-line);background:var(--blob);font-size:15px;line-height:1.5;color:#fff;word-break:keep-all}
+.opt span{flex:1;min-width:0}.opt b{flex:none;color:var(--gold);font-weight:700}
+.opt.ok{border-color:var(--bright)}.opt.no{opacity:.72}
+.say{margin:12px 0 0;min-height:22px;font-size:15px;font-weight:600;color:var(--study-deck)}
+.tline{margin:14px 0 6px 5px;padding:0;list-style:none;border-left:2px solid var(--line)}
+.tline li{position:relative;padding:0 0 14px 18px}
+.tline li::before{content:"";position:absolute;left:-6px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--dim)}
+.tline li:last-child{padding-bottom:4px}.tline li:last-child::before{background:var(--bright)}
+.tline i{display:block;font-style:normal;font-size:12px;color:var(--muted)}
+.tline a,.tline p{display:block;margin:1px 0 0;font-size:15px;font-weight:600;line-height:1.45;letter-spacing:-.01em;word-break:keep-all;overflow-wrap:anywhere}
+.lab{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;color:var(--bright);min-height:28px}
+.lab .act{margin:-8px -8px -8px 0}
+.mat{background:#f1efe8}.mat img{object-fit:contain;padding:14px}
+.credit a{text-decoration:underline;text-underline-offset:2px}
+
 /* 공부 카드 */
 .study{background:var(--house);border-color:var(--study-line);cursor:pointer;perspective:900px}
 .flip{display:grid;transition:transform .5s cubic-bezier(.3,.7,.2,1);transform-style:preserve-3d}
@@ -185,6 +213,7 @@ a{color:inherit;text-decoration:none}
   .nrow>a,.nrow>div{padding:18px 0 18px 20px;gap:18px}.nth{width:60px;height:60px;border-radius:16px}.ntx i{font-size:14px}.ntx b{font-size:19px}.nrow .act{margin-top:16px}
   .trivia .face{padding:26px 28px 22px;min-height:290px}.trivia .q{font-size:30px}.trivia .qs{font-size:16px}.trivia .ans{font-size:27px}.trivia .why{font-size:18px}.trivia .foot{font-size:15px}.emb{width:180px;height:180px}.credit{font-size:14px}
   [data-i]{scroll-margin-top:calc(92px + var(--top))}
+  .pad{padding:26px 28px 12px}.ttl{font-size:28px}.evs a,.evs div,.opt,.tline a,.tline p{font-size:18px}.evs b{width:96px}.say{font-size:18px}.lab,.low,.tline i{font-size:14px}.opt{padding:18px}
   .study .face{padding:26px 28px}.term{font-size:38px}.latin,.hint,.study li{font-size:17px}.deck,.tap{font-size:14px}
   .end h3{font-size:28px}.end p{font-size:16px}.btn{font-size:16px;height:50px;padding:0 26px}
   .row{padding:20px}.row b{font-size:18px}.row i{font-size:14px}
@@ -357,6 +386,59 @@ function photoCard(item) {
     h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), safeUrl(item.url) ? h('a', { class: 'open', href: item.url, target: '_blank', rel: 'noopener' }, 'NASA에서 보기') : null));
 }
 
+// 이 날의 역사: 연도와 한 줄. 누르면 위키백과 문서.
+const link = (url, ...kids) => h(safeUrl(url) ? 'a' : 'div', { href: safeUrl(url) || null, target: '_blank', rel: 'noopener' }, ...kids);
+function historyCard(item) {
+  return h('article', { class: 'card study plain' }, h('div', { class: 'pad' },
+    h('div', { class: 'lab', style: 'color:var(--study-deck)' }, '역사', saveBtn(item)),
+    h('p', { class: 'ttl', style: 'margin-top:2px' }, item.title),
+    h('ul', { class: 'evs' }, (item.events || []).map((e) => h('li', {}, link(e.url, h('b', {}, e.year), h('span', {}, e.text))))),
+    h('div', { class: 'low' }, '위키백과', safeUrl(item.url) ? h('a', { href: item.url, target: '_blank', rel: 'noopener' }, '이 날 더 보기') : null)));
+}
+// 뭐가 먼저였을까: 하나를 고르면 두 사건의 연도가 나온다
+function firstCard(item) {
+  const say = h('p', { class: 'say', 'aria-live': 'polite' }, '');
+  const opts = (item.options || []).map((t, i) => h('button', { class: 'opt', onclick: () => pick(i) }, h('span', {}, t)));
+  const low = h('div', { class: 'low' }, '위키백과');
+  let done = false;
+  function pick(i) {
+    if (done) return; done = true;
+    opts.forEach((o, k) => { o.classList.add(k === item.answer ? 'ok' : 'no'); o.append(h('b', {}, item.years[k])); });
+    say.textContent = i === item.answer ? '맞았어!' : '반대야. 초록 테두리가 먼저야.';
+    if (safeUrl(item.links?.[item.answer])) low.append(h('a', { href: item.links[item.answer], target: '_blank', rel: 'noopener' }, '더 읽기'));
+  }
+  return h('article', { class: 'card study plain' }, h('div', { class: 'pad' },
+    h('div', { class: 'lab', style: 'color:var(--study-deck)' }, '둘 중 하나', saveBtn(item)),
+    h('p', { class: 'ttl', style: 'margin:2px 0 14px' }, item.title), opts, say, low));
+}
+// 낯선 분야 한 장: 사진이 있으면 사진, 없으면 그림
+function wideCard(item) {
+  const scenes = { 음악사: 'culture', 미술: 'culture', '춤·극': 'culture', 디자인: 'culture', 놀이: 'game', 바다: 'science', 식물: 'science', 농업: 'science' };
+  const drawn = () => h('div', { style: 'position:absolute;inset:0', html: art({ ...item, topic: scenes[item.field] || 'current' }) });
+  const media = h('div', { class: 'media r43' + (item.mat ? ' mat' : '') });
+  if (safeUrl(item.image)) {
+    const img = h('img', { src: item.image, alt: item.title, loading: 'lazy' });
+    img.addEventListener('error', () => { media.classList.remove('mat'); img.replaceWith(drawn()); });
+    media.append(img);
+  } else { media.classList.replace('r43', 'r169'); media.append(drawn()); }
+  media.append(h('span', { class: 'badge' }, '낯선 분야 · ' + item.field));
+  const credit = h('p', { class: 'credit' });
+  if (item.credit) credit.append('사진 ', safeUrl(item.creditUrl) ? h('a', { href: item.creditUrl, target: '_blank', rel: 'noopener' }, item.credit) : item.credit, ' · ');
+  credit.append('글 Claude');
+  return h('article', { class: 'card' }, media,
+    h('div', { class: 'body' }, h('p', { class: 'title' }, item.title), h('p', { class: 'summary' }, item.summary), credit),
+    h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), safeUrl(item.url) ? h('a', { class: 'open', href: item.url, target: '_blank', rel: 'noopener' }, '더 읽기') : null));
+}
+// 이어지는 이슈: 며칠째 나오는 사건을 기사 제목으로 시간순
+function issueCard(item) {
+  const md = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : (d.getMonth() + 1) + '월 ' + d.getDate() + '일'; };
+  return h('article', { class: 'card plain' }, h('div', { class: 'pad' },
+    h('div', { class: 'lab' }, '이어지는 이슈', saveBtn(item)),
+    h('p', { class: 'ttl', style: 'margin-top:2px' }, item.title),
+    h('ul', { class: 'tline' }, (item.rows || []).map((r) => h('li', {}, h('i', {}, md(r.date) + ' · ' + r.source),
+      h(safeUrl(r.url) ? 'a' : 'p', { href: safeUrl(r.url) || null, target: '_blank', rel: 'noopener' }, r.title))))));
+}
+
 let playing = null;
 function stopPlaying() {
   if (!playing) return;
@@ -431,8 +513,8 @@ function genericCard(item) {
       item.tags?.length ? h('div', { class: 'tags' }, item.tags.map((t) => h('span', { class: 'chip' }, '#' + t))) : null),
     h('div', { class: 'acts' }, saveBtn(item), shareBtn(item), url ? h('a', { class: 'open', href: url, target: '_blank', rel: 'noopener' }, '열기') : null));
 }
-const TYPE_LABEL = { news: '뉴스', video: '영상', study: '공부', trivia: '상식', photo: '사진', note: '메모', deadline: '마감' };
-const RENDERERS = { video: videoCard, study: studyCard, trivia: triviaCard, photo: photoCard };
+const TYPE_LABEL = { news: '뉴스', video: '영상', study: '공부', trivia: '상식', photo: '사진', history: '역사', first: '퀴즈', wide: '낯선 분야', issue: '이슈', note: '메모', deadline: '마감' };
+const RENDERERS = { video: videoCard, study: studyCard, trivia: triviaCard, photo: photoCard, history: historyCard, first: firstCard, wide: wideCard, issue: issueCard };
 // 카드 목록을 그린다. 이어진 뉴스는 한 카드로 묶고, 줄마다 번호(data-i)를 단다.
 function renderList(feed, items) {
   let block = null;

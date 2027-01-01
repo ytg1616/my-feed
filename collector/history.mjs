@@ -84,7 +84,7 @@ export function historyCard(lib, now) {
   const day = kstDay(now), picked = dayEvents(lib.days?.[day.key] || []);
   if (picked.length < 2) return null;
   const list = [...picked].sort((a, b) => a.y - b.y);
-  return { id: `t-history:${day.year}-${day.key}`, cardId: 'history:' + day.key, type: 'history', lane: 'study', title: day.label + '의 역사', day: day.label,
+  return { id: `t-history:${day.year}-${day.key}`, cardId: 'history:' + day.key, type: 'history', lane: 'study', title: day.label + '에 있었던 일', day: day.label,
     events: list.map((e) => ({ year: yearText(e.y), text: e.t, url: wikiUrl(e.w) })), source: '위키백과', url: wikiUrl(day.label) };
 }
 // 뭐가 먼저였을까: 그날 카드에 안 나온 사건 둘. 모자라면 지난 며칠 것에서 가져온다. 글에 연도가 적힌 사건은 답이 보여서 뺀다.

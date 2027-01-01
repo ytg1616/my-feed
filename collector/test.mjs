@@ -289,6 +289,72 @@ new vm.Script(readFileSync(path.join(ROOT, 'site/sw.js'), 'utf8'));
   }
   console.log('상식:', bs.map((b) => b.items.map((x) => ({ news: 'n', video: 'v', trivia: 'T', photo: 'P' })[x.type]).join('')).join(' / '));
 }
+// 19) 새 카드: 오늘의 역사, 뭐가 먼저, 낯선 분야, 이어지는 이슈
+{
+  const load = (f) => import(pathToFileURL(path.join(ROOT, 'collector', f)).href);
+  const { parseDayPage, crossCheck, historyCard, firstCard, kstDay, dayEvents, cleanWiki } = await load('history.mjs');
+  const { issueCard, tokens, timeline, findIssues } = await load('issues.mjs');
+  const { wideCard } = await load('wide.mjs');
+  // 날짜 문서 읽기: 사건 구역만, 한 해에 여러 줄, 기원전, 주석·틀 지우기
+  const page = '== 탄생 ==\n* [[1900년]] - 누구\n== 사건 ==\n* [[기원전 45년]] - [[율리우스력]]이 시행되다.\n* [[1995년]] - [[세계 무역 기구|세계무역기구]]가 출범하다.<ref name="a">x</ref>\n* [[2002년]]\n** [[유로]] 지폐와 동전이 쓰이기 시작하다.\n** {{국기|독일}} [[독일]]에서 다른 일이 있었다.\n== 문화 ==\n* [[1999년]] - 빠져야 함';
+  const ko = parseDayPage(page);
+  assert.deepEqual(ko.map((e) => e.year), [-45, 1995, 2002, 2002]); assert.equal(ko[1].text, '세계무역기구가 출범하다.'); assert.deepEqual(ko[1].links, ['세계 무역 기구']);
+  assert.equal(cleanWiki("'''[[가|나]]''' <small>다</small>{{라|{{마}}}}"), '나 다');
+  // 교차 확인: 같은 해 + 같은 대상만 통과
+  const facts = { '세계 무역 기구': { q: 'Q1', langs: 130 }, 유로: { q: 'Q2', langs: 200 }, 독일: { q: 'Q3', langs: 300 } };
+  const ok = crossCheck(ko, [{ year: 1995, qids: ['Q1'] }, { year: 2002, qids: ['Q9'] }, { year: 2003, qids: ['Q2'] }], facts);
+  assert.deepEqual(ok.map((e) => e.y), [1995], '영어판에 없는 사건은 빠짐');
+  // 카드: 한국 시간 기준 날짜, 시간순, 정답 방향
+  assert.equal(kstDay(Date.parse('2026-12-31T16:00:00Z')).key, '01-01', '한국 날짜');
+  const ev = (y, t, s) => ({ y, t, w: t, s }), lib = { days: { '01-01': [ev(1995, '가 사건이 있었다', 9), ev(1863, '나 사건이 있었다', 8), ev(1502, '다 사건이 있었다', 7), ev(2002, '라 사건이 있었다', 6), ev(1983, '마 사건이 있었다', 5), ev(1950, '1949년에 이어진 사건', 4)] } };
+  const t0 = Date.parse('2027-01-01T03:00:00Z'), hc = historyCard(lib, t0);
+  assert.deepEqual(hc.events.map((e) => e.year), ['1502년', '1863년', '1995년']);
+  for (const r of [0, 0.3, 0.6, 0.99]) { const f = firstCard(lib, t0, () => r); assert.ok(parseInt(f.years[f.answer]) < parseInt(f.years[1 - f.answer]), '정답이 더 이른 해'); assert.ok(!f.options.some((o) => /\d{4}년/.test(o) || hc.events.some((e) => e.text === o)), '답이 보이거나 역사 카드와 겹치지 않음'); }
+  assert.equal(historyCard({ days: {} }, t0), null); assert.equal(firstCard({ days: {} }, t0), null);
+  // 실제 자료 점검
+  const H = JSON.parse(readFileSync(path.join(ROOT, 'config/history.json'), 'utf8'));
+  assert.equal(Object.keys(H.days).length, 366, '366일');
+  for (const [k, list] of Object.entries(H.days)) for (const e of list) assert.ok(Number.isInteger(e.y) && e.t && e.w && !/[{}[\]|]/.test(e.t), '역사 자료 ' + k);
+  const noCard = Object.keys(H.days).filter((k) => dayEvents(H.days[k]).length < 2); assert.ok(noCard.length <= 3, '카드를 못 만드는 날 ' + noCard);
+  // 낯선 분야
+  const W = JSON.parse(readFileSync(path.join(ROOT, 'config/wide.json'), 'utf8')), S = JSON.parse(readFileSync(path.join(ROOT, 'data/wide-source.json'), 'utf8'));
+  assert.equal(new Set(W.cards.map((c) => c.id)).size, W.cards.length, '낯선 분야 id 중복 없음');
+  for (const c of W.cards) { for (const k of ['id', 'field', 'wiki', 'title', 'text']) assert.ok(c[k], `낯선 분야 ${c.id}에 ${k}`); assert.ok(S[c.wiki] && !S[c.wiki].missing, '근거 문서 있음 ' + c.wiki); }
+  const stats = {}, fields = []; let at = 1;
+  for (let i = 0; i < W.cards.length; i++) { const c = wideCard(W, S, stats); assert.ok(!stats[c.cardId], '다 돌기 전엔 반복 없음'); stats[c.cardId] = { n: 1, last: at++ }; fields.push(c.field); assert.ok(!c.image || (c.credit && c.creditUrl), '사진엔 저작권 표시 ' + c.cardId); }
+  for (let i = 1; i < 20; i++) assert.notEqual(fields[i], fields[i - 1], '같은 분야가 이틀 연속 나오지 않음');
+  // 이어지는 이슈
+  assert.deepEqual(tokens('러·우크라, 성탄 휴전 앞두고 난타전(종합)').sort(), ['러시아', '우크라이나', '성탄', '휴전', '난타전'].sort());
+  const D = (d, h = 3) => new Date(Date.parse('2027-01-10T00:00:00Z') - d * 864e5 + h * 3600e3).toISOString(), now = Date.parse('2027-01-10T06:00:00Z');
+  const mk = (id, d, source, title, topic = 'current') => ({ id, type: 'news', topic, source, title, url: 'https://e.com/' + id, publishedAt: D(d) });
+  const arts = [mk('a', 6, '갑신문', '화산섬 분화 시작해 주민 대피'), mk('b', 5, '갑신문', '화산섬 주민 대피 이틀째 항공편 취소'), mk('c', 3, '갑신문', '화산섬 분화로 공항 폐쇄'), mk('d', 1, '을일보', '화산섬 분화 잦아들어 주민 귀가'), mk('e', 0, '병뉴스', '화산섬 공항 다시 열려 주민 귀가 이어져'),
+    mk('f', 4, '을일보', '지하철 요금 조정안 통과'), mk('g', 2, '병뉴스', '수도권 한파 특보 발령'), mk('h', 1, '갑신문', '국제 유가 소폭 상승')];
+  const one = issueCard(arts, [], { now });
+  assert.ok(one && one.card.title.startsWith('화산섬'), '이슈를 찾음'); assert.equal(one.card.rows.at(-1).source, '병뉴스', '마지막 줄은 가장 새 소식');
+  assert.ok(one.card.rows.filter((r) => r.source === '갑신문').length <= 2, '한 언론사는 2줄까지'); assert.ok(!one.card.rows.some((r) => /지하철|한파|유가/.test(r.title)), '다른 사건이 안 섞임');
+  assert.deepEqual(one.card.rows.map((r) => r.date), one.card.rows.map((r) => r.date).sort(), '시간순');
+  assert.equal(issueCard(arts, [{ ...one.log, at: now - 864e5 }], { now }), null, '같은 이슈는 3일 안에 다시 안 나옴');
+  assert.equal(issueCard(arts, [{ ...one.log, at: now - 5 * 864e5 }], { now }), null, '새 기사가 없으면 다시 안 나옴');
+  assert.ok(issueCard(arts, [{ at: now - 5 * 864e5, ids: one.log.ids.slice(0, 3) }], { now }), '새 기사가 붙으면 다시 나옴');
+  assert.equal(issueCard(arts.slice(5), [], { now }), null);
+  // 수집기에 붙여서: 하루 첫 판에 역사·낯선 분야, 둘째 판에 퀴즈. 30장과 영상 1/3은 그대로. 정치 기사는 이슈에 안 들어감
+  for (const d of ['site/data', 'data']) rmSync(path.join(T, d), { recursive: true, force: true });
+  mkdirSync(path.join(T, 'data')); cpSync(path.join(ROOT, 'data/wide-source.json'), path.join(T, 'data/wide-source.json'));
+  writeFileSync(cfgPath, JSON.stringify({ ...cfg, cardSlot: 'trivia', plugins: [], repeatHours: 0 }));
+  const t1 = new Date(Date.parse(NOW1) - 8 * 864e5), old = ['202611300600-aaaaaa', t1.toISOString()];
+  mkdirSync(path.join(T, 'site/data/batches'), { recursive: true });
+  const back = (n) => new Date(Date.parse(NOW1) - n * 864e5).toISOString();
+  const pastNews = [[6, '화산섬 분화 시작해 주민 대피'], [5, '화산섬 주민 대피 이틀째 항공편 취소'], [3, '화산섬 분화로 공항 폐쇄'], [1, '화산섬 분화 잦아들어 주민 귀가']].map(([d, title], i) => ({ ...mk('n-z' + i, 0, '을일보' + i, title), publishedAt: back(d) }));
+  writeFileSync(path.join(T, 'site/data/batches', old[0] + '.json'), JSON.stringify({ v: 1, id: old[0], createdAt: old[1], items: [...pastNews, { ...pastNews[3], id: 'n-pol', title: '화산섬 분화 두고 여당 원내대표 발언', political: true }] }));
+  writeFileSync(path.join(T, 'site/data/index.json'), JSON.stringify({ batches: [{ id: old[0], createdAt: old[1], count: 4, counts: {} }] }));
+  run(NOW1); run('2026-12-08T12:00:00Z'); // 한국 시간으로 같은 날 15시, 21시
+  const bs = readdirSync(path.join(T, 'site/data/batches')).sort().slice(1).map((f) => JSON.parse(readFileSync(path.join(T, 'site/data/batches', f), 'utf8')));
+  const has = (b, t) => b.items.filter((x) => x.type === t).length;
+  assert.deepEqual(['history', 'wide', 'first', 'issue'].map((t) => has(bs[0], t)), [1, 1, 0, 1], '첫 판'); assert.deepEqual(['history', 'wide', 'first', 'issue'].map((t) => has(bs[1], t)), [0, 0, 1, 0], '둘째 판');
+  for (const b of bs) { assert.ok(b.items.length <= 30); assert.ok(has(b, 'video') / b.items.length <= 1 / 3 + 1e-9, '영상 1/3 이하 (새 카드)'); }
+  assert.ok(!bs[0].items.find((x) => x.type === 'issue').rows.some((r) => r.title.includes('원내대표')), '정치 기사 제외');
+  console.log('새 카드:', bs.map((b) => b.items.map((x) => ({ news: 'n', video: 'v', trivia: 'T', photo: 'P', history: 'H', first: 'F', wide: 'W', issue: 'I' })[x.type]).join('')).join(' / '));
+}
 console.log('순서:', first.items.map((x) => x.type[0]).join(''));
 console.log('언론사별:', JSON.stringify(per), '정치:', pol, '채널별:', JSON.stringify(perCh), '배치 수:', batches.length);
 console.log('ALL TESTS PASSED');
