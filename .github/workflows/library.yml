@@ -1,0 +1,42 @@
+name: 자료 만들기
+
+# 위키백과에서 역사·낯선 분야 자료를 다시 만들 때만 손으로 돌린다 (평소 수집은 '피드 업데이트')
+on:
+  workflow_dispatch:
+    inputs:
+      job:
+        description: 무엇을 만들까
+        type: choice
+        options: [history, wide]
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: feed
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+      - name: 위키백과에서 모으기
+        env:
+          JOB: ${{ inputs.job }}
+        run: node collector/build-library.mjs "$JOB"
+      - name: 결과 저장
+        env:
+          JOB: ${{ inputs.job }}
+        run: |
+          git config user.name "feed-bot"
+          git config user.email "feed-bot@users.noreply.github.com"
+          git add config/history.json data/wide-source.json 2>/dev/null || git add -A config data
+          git diff --cached --quiet && exit 0
+          git commit -m "자료 만들기: $JOB"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1
