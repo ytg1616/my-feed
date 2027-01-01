@@ -9,6 +9,8 @@
 - 영상 비율(2026-12-25): **한 배치의 1/3 이하** (`videoTarget` 10, `videoMaxShare` 0.334). 상식 늘리기가 목적이라 꼭 최근 영상일 필요 없음
 - 카드 칸(2026-12-25): `cardSlot`으로 고름. 지금은 방학이라 `"trivia"`(상식 카드 + NASA 우주 사진, 7장마다 1칸). 학기가 시작되면 `"study"`(공부 카드), 없애려면 `"off"`. 공부 카드 규칙: 6장마다 1칸, **같은 카드를 2~3번 연달아 보여준 뒤 다음 카드로** (`studyRepeat`). 해부학 자료는 존이 줄 예정 — 지금 study.json은 예시
 - 뉴스(2026-12-25): 큰 그림 없이 3개씩 한 카드에 묶어 제목 위주로(`newsBundle`). 홍보성 게임 소식·과학의 주식 기사·협회 소식은 거르고(`topicBlock`, 살릴 말은 `topicAllow`), 최근 72시간 판과 거의 같은 기사는 안 넣음(`repeatHours`). 힙합 비중을 늘림
+- 새 카드(2027-01-01, 뉴닉·Kagi News 등 사례 조사 뒤 존이 승인): 30장은 그대로 두고 카드 종류만 늘림. **역사·낯선 분야·뭐가 먼저** 하루 한 장씩(`dailyCards`, 한 판 2장까지), **이어지는 이슈** 하루 한 장까지(`issueCards`, 뉴스 칸 하나 대신). 연속 기록·댓글·알림은 일부러 안 넣음
+- 출처(2027-01-01): 위키백과면 충분하다고 함 — "절대적인 진리만 쫓으려고 만드는 게 아니니까". 그래도 역사 자료는 한국어·영어판 교차 확인 + Claude가 더한 84개(history-extra.json) + 영어판에 없는 한국 사건 15개(history.mjs의 ALLOW). 1~3월 글만 직접 읽고 검토함, 4월 이후는 퀴즈 후보만 봄
 - 지난 피드에 "안 본 개수"를 띄우지 않음 — 밀린 숙제처럼 보여서. 다시 열면 보던 자리에서 이어 봄
 - 작업 방식: 시작 전에 단계 계획을 보여주고 확인받기
 
@@ -29,17 +31,21 @@
 - config/sources.json — 주제·피드·채널·플러그인·규칙 숫자 / config/study.json — 공부 카드 / config/trivia.json — 상식 카드·우주 사진 설명 (**글은 Claude 초안**, 화면에도 "글 Claude"로 표시)
 - collector/sources/ — 소스 어댑터(gnews, youtube, jsonfeed). 새 소스 종류 = 파일 하나 + index.mjs 한 줄
 - collector/lib.mjs — 파싱·거르기·고르기·섞기 (순수 함수) / collect.mjs — 네트워크·상태·배치 저장
+- collector/history.mjs — 오늘의 역사·뭐가 먼저(날짜 문서 읽기, 교차 확인, 고르기) / issues.mjs — 이어지는 이슈(제목 낱말로 묶기) / wide.mjs — 낯선 분야
+- collector/build-library.mjs — 위키백과에서 자료를 한 번 받아 config/history.json, data/wide-source.json 만들기. Actions의 "자료 만들기"로 돌림(평소 수집은 이 파일들만 읽음). 고르는 기준만 바꿀 땐 .work/history-raw.json이 있으면 다시 안 받음
+- config/history.json — 366일치 사건(자동 생성, 직접 고치지 말고 history.mjs의 FIX·ALLOW나 config/history-extra.json에 적고 다시 만들기) / config/wide.json — 낯선 분야 카드 85장(**글은 Claude 초안**)
 - collector/backlog.mjs — 옛날 영상 창고(YouTube Data API) / collector/photos.mjs — NASA 이미지 라이브러리에서 우주 사진 고르기(키 없음)
 - site/index.html — 화면. `RENDERERS`에 없는 카드 종류는 범용 카드로 그림 / sw.js — 오프라인 캐시
 - docs/CARDS.md — 카드 계약, 다른 프로그램을 플러그인(JSON Feed)으로 꽂는 방법
 - data/state.json — 본 항목·공부 횟수 / site/data/index.json — 배치 목록 + 소스별 health
 
-## 지금 상태 (2026-12-25)
+## 지금 상태 (2027-01-01)
 - 배포됨: https://ytg1616.github.io/my-feed/ (공개 저장소 ytg1616/my-feed, Pages Source = GitHub Actions)
 - 6시간마다 자동 수집. 미국 서버에서도 소스 17/17 성공 확인. 손으로 돌리기: `gh workflow run update.yml`
 - 봇이 site/data·data를 커밋하니 **작업 전에 `git pull`** 부터
 - 영상: 새 영상 먼저, 남는 자리는 옛날 영상(collector/backlog.mjs)으로 채워 한 판 10개. 2026-12-25 실제 API로 확인(채널 5개, 5,928개). 키는 저장소 Secret `YOUTUBE_API_KEY` (Google Cloud `Project hermes`에서 발급 — 프로젝트를 지우면 같이 사라짐. 파일이나 채팅에 적지 말 것)
 - 옛날 영상 목록은 data/backlog.json, 25일마다 새로 받음(유튜브 약관: 30일). 상태는 index.json의 health `youtube:옛날 영상`. 유튜브 RSS가 가끔 503을 내도 옛날 영상으로 채워짐
+- 상식 카드 101장 중 48장을 일주일에 씀 → 새 카드로 하루 소비를 줄임. 떨어지면 trivia.json에 추가
 - 쿠르츠 한국어판은 전체가 66개뿐이라 빨리 떨어짐 → 떨어지면 영어판 옛날 영상(`backlog: false` 제거) 검토
 - 남은 일: 아이폰·아이패드 Safari → 공유 → 홈 화면에 추가 (존이 직접)
 

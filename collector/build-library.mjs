@@ -4,8 +4,9 @@
 // GitHub에서는 Actions 탭의 "자료 만들기"로 돌린다.
 import { fileURLToPath } from 'node:url';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
-import { parseDayPage, crossCheck, usable } from './history.mjs';
+import { parseDayPage, crossCheck } from './history.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const P = (...p) => path.join(ROOT, ...p);
@@ -24,7 +25,11 @@ async function get(url) {
   }
   throw new Error('못 받음: ' + url.slice(0, 160));
 }
-const api = (host, params) => get(`https://${host}/w/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', maxlag: '5', ...params }));
+const api = async (host, params) => {
+  const r = await get(`https://${host}/w/api.php?` + new URLSearchParams({ format: 'json', formatversion: '2', ...params }));
+  if (r?.error && r.error.code !== 'missingtitle') throw new Error(`${host}: ${r.error.code}`); // 조용히 빈 자료가 되지 않게
+  return r;
+};
 const chunk = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 // 요청한 제목 → 실제 문서 제목 (띄어쓰기 정리, 넘겨주기)
 function resolver(q) {
@@ -33,15 +38,14 @@ function resolver(q) {
   return (t) => { for (let i = 0; i < 4 && next.has(t); i++) t = next.get(t); return t; };
 }
 
-async function buildHistory() {
-  const days = [];
-  for (let m = 1; m <= 12; m++) for (let d = 1; d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; d++) days.push([m, d]);
-  const only = +process.env.DAYS || 0;
+const RAW = '.work/history-raw.json'; // 받은 원본. 있으면 다시 안 받고 고르기만 새로 한다 (git에는 안 올라감)
+async function fetchHistory() {
   const ko = {}, en = {};
-  for (const [m, d] of only ? days.slice(0, only) : days) {
+  for (let m = 1; m <= 12; m++) for (let d = 1; d <= [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1]; d++) {
     const key = String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
     const page = await api('ko.wikipedia.org', { action: 'parse', page: `${m}월 ${d}일`, prop: 'wikitext', redirects: '1' });
     ko[key] = parseDayPage(page?.parse?.wikitext || '');
+    if (!ko[key].length) console.log('사건을 못 읽은 날', key, JSON.stringify((page?.parse?.wikitext || '').match(/^==.*$/gm)?.slice(0, 8)));
     en[key] = [];
     for (const kind of ['events', 'selected']) {
       const r = await get(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/${kind}/${key.replace('-', '/')}`);
@@ -51,7 +55,7 @@ async function buildHistory() {
   }
   // 영어판에 같은 해가 있는 줄의 링크만 번호를 물어본다
   const titles = new Set();
-  for (const [key, list] of Object.entries(ko)) { const ys = new Set(en[key].map((e) => e.year)); for (const e of list) if (ys.has(e.year) && usable(e.text)) e.links.forEach((l) => titles.add(l)); }
+  for (const [key, list] of Object.entries(ko)) { const ys = new Set(en[key].map((e) => e.year)); for (const e of list) if (ys.has(e.year)) e.links.forEach((l) => titles.add(l)); }
   console.log('문서', titles.size, '개의 번호와 언어 수 확인');
   const facts = {};
   for (const part of chunk([...titles], 50)) {
@@ -59,12 +63,24 @@ async function buildHistory() {
     const real = resolver(r?.query || {}), pages = new Map((r?.query?.pages || []).map((p) => [p.title, p]));
     for (const t of part) { const p = pages.get(real(t)); if (p?.pageprops?.wikibase_item) facts[t] = { q: p.pageprops.wikibase_item, langs: p.langlinkscount || 0 }; }
   }
-  const out = {}; let total = 0;
-  for (const key of Object.keys(ko)) { out[key] = crossCheck(ko[key], en[key], facts); total += out[key].length; }
+  return { ko, en, facts };
+}
+async function buildHistory() {
+  let raw;
+  if (existsSync(P(RAW))) raw = JSON.parse(await readFile(P(RAW), 'utf8'));
+  else { raw = await fetchHistory(); await mkdir(P('.work'), { recursive: true }); await writeFile(P(RAW), JSON.stringify(raw)); }
+  const { ko, en, facts } = raw, out = {}; let total = 0;
+  const extra = JSON.parse(await readFile(P('config/history-extra.json'), 'utf8')).events;
+  for (const key of Object.keys(ko)) {
+    const mine = extra.filter((e) => e.d === key).map((e) => ({ y: e.y, t: e.t, w: e.w, s: 10, c: 1 }));
+    // 같은 해에 같은 일이 두 번 들어가지 않게: 직접 쓴 글이 있으면 그 해의 자동 항목은 뺀다
+    out[key] = [...mine, ...crossCheck(ko[key], en[key], facts, { key }).filter((e) => !mine.some((m) => m.y === e.y))].sort((a, b) => b.s - a.s).slice(0, 10);
+    total += out[key].length;
+  }
   const counts = Object.values(out).map((x) => x.length);
-  console.log(`사건 ${total}개 · 하루 평균 ${(total / counts.length).toFixed(1)} · 3개 미만인 날 ${counts.filter((n) => n < 3).length} · 5개 미만인 날 ${counts.filter((n) => n < 5).length}`);
+  console.log(`사건 ${total}개 · 하루 평균 ${(total / counts.length).toFixed(1)} · 2개 미만인 날 ${counts.filter((n) => n < 2).length} · 3개 미만인 날 ${counts.filter((n) => n < 3).length}`);
   const lines = Object.entries(out).map(([k, v]) => `  ${JSON.stringify(k)}: [\n${v.map((e) => '   ' + JSON.stringify(e)).join(',\n')}\n  ]`);
-  await writeFile(P('config/history.json'), `{\n "note": "오늘의 역사. 한국어 위키백과 날짜 문서에서, 영어판에도 같은 날·같은 해·같은 대상으로 있는 사건만 남겼다 (글: 위키백과, CC BY-SA 4.0). y 연도, t 글, w 문서, s 점수. node collector/build-library.mjs history 로 다시 만든다.",\n "days": {\n${lines.join(',\n')}\n }\n}\n`);
+  await writeFile(P('config/history.json'), `{\n "note": "오늘의 역사. 한국어 위키백과 날짜 문서에서, 영어판에도 같은 날·같은 해·같은 대상으로 있는 사건만 남겼다 (글: 위키백과, CC BY-SA 4.0). c가 붙은 것은 Claude가 쓴 글. y 연도, t 글, w 문서, s 점수. node collector/build-library.mjs history 로 다시 만든다.",\n "days": {\n${lines.join(',\n')}\n }\n}\n`);
 }
 
 const strip = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&amp;/g, '&').replace(/&[a-z#0-9]+;/g, ' ').replace(/\s+/g, ' ').trim();

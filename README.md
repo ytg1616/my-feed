@@ -18,6 +18,8 @@ config/
   sources.json          주제, 채널, 플러그인, 규칙 숫자
   study.json            공부 카드
   trivia.json           상식 카드와 우주 사진 설명 (Claude 초안)
+  history.json          오늘의 역사 (한국어·영어 위키백과 교차 확인)
+  wide.json             낯선 분야 카드 (Claude 초안)
 docs/CARDS.md           카드 모양과 플러그인 연결 방법
 data/state.json         이미 보여준 항목, 공부 카드 노출 횟수
 .github/workflows/      6시간마다 수집 → 커밋 → 배포
@@ -30,6 +32,9 @@ data/state.json         이미 보여준 항목, 공부 카드 노출 횟수
 | batchSize | 30 | 한 배치 최대 카드 수 |
 | cardSlot | "trivia" | 카드 칸에 넣을 것: `trivia` 상식·우주 사진 / `study` 공부 카드 / `off` 없음 |
 | triviaEvery | 7 | 상식일 때 7장마다 1장 |
+| dailyCards | history, wide, first | 하루 한 장씩: 오늘의 역사 / 낯선 분야 / 뭐가 먼저였을까. 빼고 싶은 건 지우면 돼 |
+| dailyPerBatch | 2 | 한 판에 하루 한 장짜리를 몇 장까지 |
+| issueCards | true | 이어지는 이슈 카드 (`false`면 안 나옴) |
 | newsBundle | 3 | 뉴스를 몇 개씩 한 카드에 묶을지 |
 | repeatHours | 72 | 이 시간 안에 나온 것과 거의 같은 기사는 안 넣음 |
 | studyEvery | 6 | 공부 카드일 때 6장마다 1장은 공부 칸 |
@@ -65,6 +70,13 @@ data/state.json         이미 보여준 항목, 공부 카드 노출 횟수
 ```
 
 분야(`cat`)는 우주·지구·몸·마음·동물·물리·음식·수학·역사·기술·문화. `photos`는 NASA 사진 주제야.
+
+## 하루 한 장 카드와 이어지는 이슈
+
+- **역사**: 그날 볼 만한 사건이 2개 이상인 날에만 나와(1년에 217일). `config/history.json`은 자동으로 만든 자료라 직접 고치지 마. 한국어 위키백과 날짜 문서 가운데 영어판에도 같은 날·같은 해·같은 대상으로 올라온 사건만 남기고, 거기에 `config/history-extra.json`(Claude가 쓴 것)을 더했어.
+- **뭐가 먼저였을까**: 같은 자료에서 1년 치 사건 둘을 골라. 한 번 나온 사건은 다 돌 때까지 다시 안 나와.
+- **낯선 분야**: `config/wide.json`. 관심 주제 밖 22개 분야에서 하루 한 장. 카드를 더했으면 Actions → "자료 만들기" → `wide`를 한 번 돌려서 사진과 근거 글을 받아.
+- **이어지는 이슈**: 지난 2주 기사 제목에서 같은 낱말 둘이 나흘 넘게 함께 나오는 사건을 찾아 시간순으로 묶어. 하루에 한 장까지, 같은 이슈는 3일 뒤 새 기사가 있을 때만 다시 나와. 정치 기사는 빼고, 한 언론사는 2줄까지.
 
 ## 공부 카드
 
